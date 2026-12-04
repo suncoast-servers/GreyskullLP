@@ -152,3 +152,11 @@ Google Play enforces strict guidelines for apps in the Health & Fitness category
    ```
 7. Click **Save** > **Review release** > **Start rollout to Internal testing**.
 8. Under the **Testers** tab, create an email list with Ryan and contractor to test on physical Android hardware.
+
+## 7. Status snapshot (v0.2.0)
+
+- [x] `flutter build appbundle --release` succeeds (`build/app/outputs/bundle/release/app-release.aab`). Without `android/key.properties` it is debug-signed and **not uploadable**.
+- [x] Keystore files are git-ignored (`key.properties`, `*.jks`, `*.keystore`).
+- [x] Permissions are minimal: internet and notifications.
+- [x] Demo data is hidden in release builds.
+- [ ] **Ryan:** create the Play Developer account, generate the upload keystore (section 2), approve the final package name (currently `com.app.greyskull`), then rebuild the signed `.aab` and upload to internal testing.
