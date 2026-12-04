@@ -104,6 +104,10 @@ class FoodSearchService {
       if (calories <= 0 && protein <= 0) {
         continue;
       }
+      if (!isPlausibleOffRow(
+          name: name, calories: calories, protein: protein)) {
+        continue;
+      }
 
       output.add(
         FoodSearchResult(
@@ -119,6 +123,25 @@ class FoodSearchService {
       }
     }
     return output;
+  }
+
+  static final RegExp _lowProteinFoods = RegExp(
+      r'ketchup|mustard|mayo|syrup|jam\b|honey|jelly|soda|cola|juice',
+      caseSensitive: false);
+
+  /// Open Food Facts is crowd sourced; drop rows with impossible macros (#128).
+  /// Values are per 100g.
+  static bool isPlausibleOffRow({
+    required String name,
+    required int calories,
+    required int protein,
+  }) {
+    if (calories > 900 || protein > 100) return false;
+    // Protein energy (4 kcal/g) cannot exceed the total energy by much.
+    if (calories > 0 && protein * 4 > calories * 1.15) return false;
+    // Condiments and sugary foods never carry meaningful protein.
+    if (_lowProteinFoods.hasMatch(name) && protein > 6) return false;
+    return true;
   }
 
   /// GET with the required User-Agent and a short timeout; returns null on any
