@@ -69,8 +69,8 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
 flutter_native_splash:
-  color: "#000000" # Full-bleed black so the icon has no halo (#116)
-  image: assets/icon/app_icon.png # Path to your splash image
+  color: "#0A0B0D" # Iron & Bone background so splash matches the app theme
+  image: assets/icon/app_splash_gold.png # Gold mark, same accent as the UI
   android: true
   ios: true
   fullscreen: true # Optional, removes the status bar if you want a full-screen splash
@@ -119,6 +119,7 @@ flutter:
     - assets/icon/
     - assets/sounds/
     - assets/icons/
+    - assets/illustrations/
 
   fonts:
     - family: Karla

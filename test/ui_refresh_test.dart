@@ -169,8 +169,7 @@ void main() {
   });
 
   group('Home dashboard', () {
-    testWidgets('keeps all existing destinations and the start action',
-        (tester) async {
+    testWidgets('start action opens the workout tab', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(() {
@@ -183,21 +182,10 @@ void main() {
         _app(HomePage(onItemSelected: taps.add)),
       );
 
-      expect(find.text('Start Workout'), findsOneWidget);
-
-      for (final tile in <String>[
-        'Workout',
-        'Forum',
-        'Diet',
-        'Stats',
-        'History',
-        'Store',
-      ]) {
-        expect(find.text(tile), findsOneWidget, reason: 'tile: $tile');
-      }
-
-      await tester.tap(find.text('Workout'));
-      expect(taps, <int>[0]);
+      // Destinations now live in the always-visible bottom tab bar.
+      expect(find.text('Forum'), findsNothing);
+      await tester.tap(find.text('Start Workout'));
+      expect(taps, contains(0));
     });
 
     testWidgets('shows the active program and today\'s rotation',

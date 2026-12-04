@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/pages/achievements_page.dart';
 import 'package:greyskull_lp/services/achievement_service.dart';
@@ -28,53 +29,6 @@ class HomePage extends StatelessWidget {
             _TodaySessionCard(onTap: () => onItemSelected(0)),
             const SizedBox(height: 12),
             _StreakCard(onTap: () => onItemSelected(3)),
-            const GsSectionTitle('Explore'),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 1.45,
-              children: <Widget>[
-                _HomeTile(
-                  svg: 'train',
-                  label: 'Workout',
-                  subtitle: 'Plan & log',
-                  onTap: () => onItemSelected(0),
-                ),
-                _HomeTile(
-                  svg: 'forum',
-                  label: 'Forum',
-                  subtitle: 'Greyskull Nation',
-                  onTap: () => onItemSelected(1),
-                ),
-                _HomeTile(
-                  svg: 'food',
-                  label: 'Diet',
-                  subtitle: 'Fuel & macros',
-                  onTap: () => onItemSelected(2),
-                ),
-                _HomeTile(
-                  svg: 'stats',
-                  label: 'Stats',
-                  subtitle: 'Progress',
-                  onTap: () => onItemSelected(3),
-                ),
-                _HomeTile(
-                  svg: 'history',
-                  label: 'History',
-                  subtitle: 'Past sessions',
-                  onTap: () => onItemSelected(4),
-                ),
-                _HomeTile(
-                  svg: 'store',
-                  label: 'Store',
-                  subtitle: 'Official gear',
-                  onTap: () => onItemSelected(5),
-                ),
-              ],
-            ),
             GsSectionTitle(
               'Recent activity',
               trailing: TextButton(
@@ -131,9 +85,16 @@ class HomePage extends StatelessWidget {
     if (entries.isEmpty) {
       return <Widget>[
         GsCard(
-          child: Text(
-            'No sessions logged yet. Start a workout and it will appear here.',
-            style: gsCaption(context),
+          child: Column(
+            children: <Widget>[
+              GsIllustration('empty_log', height: 72),
+              const SizedBox(height: 10),
+              Text(
+                'No sessions logged yet. Start a workout and it will appear here.',
+                textAlign: TextAlign.center,
+                style: gsCaption(context),
+              ),
+            ],
           ),
         ),
       ];
@@ -192,101 +153,123 @@ class _ProgramHero extends StatelessWidget {
         end: Alignment.bottomLeft,
       ),
       borderColor: tokens.accent.withValues(alpha: 0.32),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      child: Stack(
+        clipBehavior: Clip.none,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'CURRENT PROGRAM',
-                      style: TextStyle(
-                        fontFamily: GsFont.body,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.8,
-                        color: tokens.muted,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      level.displayName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: GsFont.display,
-                        fontSize: 25,
-                        fontWeight: FontWeight.w700,
-                        height: 1.05,
-                        letterSpacing: 0.2,
-                        color: tokens.bone,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      level.subtitle,
-                      style: TextStyle(
-                        fontFamily: GsFont.body,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        height: 1.4,
-                        color: tokens.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              GsRing(
-                progress: level.levelNumber / ProgramLevel.values.length,
-                size: 66,
-                strokeWidth: 6,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      '${level.levelNumber}',
-                      style: TextStyle(
-                        fontFamily: GsFont.display,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                        color: tokens.bone,
-                      ),
-                    ),
-                    Text(
-                      'LEVEL',
-                      style: TextStyle(
-                        fontFamily: GsFont.body,
-                        fontSize: 7,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                        color: tokens.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Positioned(
+            right: -4,
+            bottom: -14,
+            child: GsIllustration(
+              'hero_lifter',
+              height: 150,
+              opacity: 0.18,
+            ),
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: <Widget>[
-              GsTag(level.badge, tone: GsTagTone.accent),
-              GsTag(
-                TrainingState.methodLabel(trainingState.activeDailyMethod),
-              ),
-            ],
-          ),
+          _programHeroContent(context, tokens, level),
         ],
       ),
+    );
+  }
+
+  Widget _programHeroContent(
+    BuildContext context,
+    GsTokens tokens,
+    ProgramLevel level,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'CURRENT PROGRAM',
+                    style: TextStyle(
+                      fontFamily: GsFont.body,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.8,
+                      color: tokens.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    level.displayName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: GsFont.display,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
+                      height: 1.05,
+                      letterSpacing: 0.2,
+                      color: tokens.bone,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    level.subtitle,
+                    style: TextStyle(
+                      fontFamily: GsFont.body,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      height: 1.4,
+                      color: tokens.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            GsRing(
+              progress: level.levelNumber / ProgramLevel.values.length,
+              size: 84,
+              strokeWidth: 7,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    '${level.levelNumber}',
+                    style: TextStyle(
+                      fontFamily: GsFont.display,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                      color: tokens.bone,
+                    ),
+                  ),
+                  Text(
+                    'LEVEL',
+                    style: TextStyle(
+                      fontFamily: GsFont.body,
+                      fontSize: 7,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.2,
+                      color: tokens.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: <Widget>[
+            GsTag(level.badge, tone: GsTagTone.accent),
+            GsTag(
+              TrainingState.methodLabel(trainingState.activeDailyMethod),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -497,59 +480,29 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
-class _HomeTile extends StatelessWidget {
-  const _HomeTile({
-    required this.svg,
-    required this.label,
-    required this.subtitle,
-    required this.onTap,
+/// Single-colour line illustration from `assets/illustrations`, tinted with
+/// the active skin's accent so it follows every theme.
+class GsIllustration extends StatelessWidget {
+  const GsIllustration(
+    this.name, {
+    super.key,
+    this.height = 80,
+    this.opacity = 0.9,
   });
 
-  final String svg;
-  final String label;
-  final String subtitle;
-  final VoidCallback onTap;
+  final String name;
+  final double height;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.gs;
-    return GsCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(13),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              GsIconTile.svg(svg, size: 34),
-              const Spacer(),
-              GsIcon('chevron', size: 16, color: tokens.muted),
-            ],
-          ),
-          const Spacer(),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: GsFont.body,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: tokens.bone,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: GsFont.body,
-              fontSize: 10.5,
-              color: tokens.muted,
-            ),
-          ),
-        ],
+    return SvgPicture.asset(
+      'assets/illustrations/$name.svg',
+      height: height,
+      excludeFromSemantics: true,
+      colorFilter: ColorFilter.mode(
+        context.gs.accent.withValues(alpha: opacity),
+        BlendMode.srcIn,
       ),
     );
   }

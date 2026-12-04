@@ -85,9 +85,36 @@ class SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF020202),
+      backgroundColor: GsPalettes.ironAndBone.bg,
       body: Center(
-        child: Image.asset('assets/icon/app_splash_icon.png'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Image.asset('assets/icon/app_splash_gold.png', width: 220),
+            const SizedBox(height: 20),
+            Text(
+              'GREYSKULL LP',
+              style: TextStyle(
+                fontFamily: GsFont.display,
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 4,
+                color: GsPalettes.ironAndBone.bone,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'OFFICIAL APP',
+              style: TextStyle(
+                fontFamily: GsFont.body,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2.4,
+                color: GsPalettes.ironAndBone.accent,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -150,57 +177,72 @@ class MainPageState extends State<MainPage> {
     final streak = trainingState.calculateCurrentStreakDays();
 
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        titleSpacing: isHome ? 16 : 6,
-        backgroundColor: tokens.bg,
-        leading: isHome
-            ? null
-            : Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: GsSquareButton(
-                  tooltip: 'Main menu',
-                  onPressed: _goHome,
-                  child: const GsIcon('more', size: 18),
+      appBar: !isHome
+          ? AppBar(
+              automaticallyImplyLeading: false,
+              backgroundColor: tokens.bg,
+              centerTitle: false,
+              title: ValueListenableBuilder<String>(
+                valueListenable: _appBarTitle,
+                builder: (context, title, _) => _GsAppBarTitle(
+                  isHome: false,
+                  title: title,
+                  subtitle: _getPageSubtitle(_selectedIndex),
                 ),
               ),
-        leadingWidth: isHome ? null : 56,
-        title: ValueListenableBuilder<String>(
-          valueListenable: _appBarTitle,
-          builder: (context, title, _) => _GsAppBarTitle(
-            isHome: isHome,
-            title: title,
-            subtitle: isHome
-                ? 'Official Greyskull LP App'
-                : _getPageSubtitle(_selectedIndex),
-          ),
-        ),
-        actions: [
-          if (streak > 0)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () => _onItemTapped(3),
-                child: GsTag(
-                  '$streak DAY STREAK',
-                  tone: GsTagTone.accent,
-                  svgIcon: 'flame',
+            )
+          : AppBar(
+              centerTitle: false,
+              titleSpacing: isHome ? 16 : 6,
+              backgroundColor: tokens.bg,
+              leading: isHome
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: GsSquareButton(
+                        tooltip: 'Main menu',
+                        onPressed: _goHome,
+                        child: const GsIcon('more', size: 18),
+                      ),
+                    ),
+              leadingWidth: isHome ? null : 56,
+              title: ValueListenableBuilder<String>(
+                valueListenable: _appBarTitle,
+                builder: (context, title, _) => _GsAppBarTitle(
+                  isHome: isHome,
+                  title: title,
+                  subtitle: isHome
+                      ? 'Official Greyskull LP App'
+                      : _getPageSubtitle(_selectedIndex),
                 ),
               ),
+              actions: [
+                if (streak > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () => _onItemTapped(3),
+                      child: GsTag(
+                        '$streak DAY STREAK',
+                        tone: GsTagTone.accent,
+                        svgIcon: 'flame',
+                      ),
+                    ),
+                  ),
+                GsIconButton(
+                  svg: 'gear',
+                  tooltip: 'Settings',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const SettingsPage()),
+                    );
+                  },
+                ),
+                const SizedBox(width: 12),
+              ],
             ),
-          GsIconButton(
-            svg: 'gear',
-            tooltip: 'Settings',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsPage()),
-              );
-            },
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
       body: isHome
           ? HomePage(onItemSelected: _onItemTapped)
           : _pages[_selectedIndex],
