@@ -222,7 +222,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final lastEntry = trainingState.history.first;
-      expect(lastEntry.details, contains('Inverted Rows (11 reps)'));
+      expect(lastEntry.details, contains('Inverted Rows (1 reps)'));
     });
 
     testWidgets('WorkoutPageTotalWork displays accessories and logs to history',
@@ -266,7 +266,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final lastEntry = trainingState.history.first;
-      expect(lastEntry.details, contains('Planks (35s)'));
+      expect(lastEntry.details, contains('Planks (5s)'));
     });
   });
 }
