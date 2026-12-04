@@ -65,7 +65,7 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/icon/app_icon.png"
   # Full-bleed artwork: black background, no white halo on any launcher (#116).
-  adaptive_icon_background: "#000000"
+  adaptive_icon_background: "#0A0B0D"
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
 flutter_native_splash:
