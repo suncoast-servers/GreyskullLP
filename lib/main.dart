@@ -125,6 +125,13 @@ class MainPageState extends State<MainPage> {
     super.dispose();
   }
 
+  void _goHome() {
+    setState(() {
+      _selectedIndex = -1;
+      _appBarTitle.value = "Official Greyskull LP App";
+    });
+  }
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -153,12 +160,7 @@ class MainPageState extends State<MainPage> {
                 padding: const EdgeInsets.only(left: 8),
                 child: GsSquareButton(
                   tooltip: 'Main menu',
-                  onPressed: () {
-                    setState(() {
-                      _selectedIndex = -1;
-                      _appBarTitle.value = "Official Greyskull LP App";
-                    });
-                  },
+                  onPressed: _goHome,
                   child: const GsIcon('more', size: 18),
                 ),
               ),
@@ -202,20 +204,26 @@ class MainPageState extends State<MainPage> {
       body: isHome
           ? HomePage(onItemSelected: _onItemTapped)
           : _pages[_selectedIndex],
-      bottomNavigationBar: isHome
-          ? null
-          : GsTabBar(
-              items: const <GsTabItem>[
-                GsTabItem(svg: 'train', label: 'Workout'),
-                GsTabItem(svg: 'forum', label: 'Forum'),
-                GsTabItem(svg: 'food', label: 'Diet'),
-                GsTabItem(svg: 'stats', label: 'Stats'),
-                GsTabItem(svg: 'history', label: 'History'),
-                GsTabItem(svg: 'store', label: 'Store'),
-              ],
-              currentIndex: _selectedIndex,
-              onTap: _onItemTapped,
-            ),
+      bottomNavigationBar: GsTabBar(
+        items: const <GsTabItem>[
+          GsTabItem(svg: 'home', label: 'Home'),
+          GsTabItem(svg: 'train', label: 'Workout'),
+          GsTabItem(svg: 'forum', label: 'Forum'),
+          GsTabItem(svg: 'food', label: 'Diet'),
+          GsTabItem(svg: 'stats', label: 'Stats'),
+          GsTabItem(svg: 'history', label: 'History'),
+          GsTabItem(svg: 'store', label: 'Store'),
+        ],
+        // Tab 0 is Home (_selectedIndex == -1); the rest map to _pages.
+        currentIndex: _selectedIndex + 1,
+        onTap: (int tab) {
+          if (tab == 0) {
+            _goHome();
+          } else {
+            _onItemTapped(tab - 1);
+          }
+        },
+      ),
     );
   }
 

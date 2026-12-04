@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#2A2416"/><stop offset="1" stop-color="#0A0B0D"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8C766"/><stop offset="1" stop-color="#C8A02A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <!-- skull (prototype line icon, scaled) -->
+  <g transform="translate(272 150) scale(20)" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5c-4.4 0-7.5 3-7.5 7.2 0 2.3.8 4 2 5.2.6.6.9 1.2.9 2v1.3c0 1.6 1.3 2.8 2.9 2.8h3.4c1.6 0 2.9-1.2 2.9-2.8v-1.3c0-.8.3-1.4.9-2 1.2-1.2 2-2.9 2-5.2 0-4.2-3.1-7.2-7.5-7.2Z"/>
+    <circle cx="9.2" cy="10.2" r="1.5" fill="#E8C766" stroke="none"/>
+    <circle cx="14.8" cy="10.2" r="1.5" fill="#E8C766" stroke="none"/>
+    <path d="M10.4 15.4h3.2M12 13.6v1.8"/>
+  </g>
+  <!-- barbell -->
+  <g fill="url(#gold)">
+    <rect x="170" y="752" width="684" height="22" rx="11"/>
+    <rect x="232" y="690" width="44" height="146" rx="12"/>
+    <rect x="288" y="714" width="32" height="98" rx="10"/>
+    <rect x="748" y="690" width="44" height="146" rx="12"/>
+    <rect x="704" y="714" width="32" height="98" rx="10"/>
+  </g>
+</svg>
