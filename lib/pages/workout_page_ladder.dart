@@ -440,15 +440,13 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                       const SizedBox(height: 10),
                       ...accessories.map((name) => MethodLiftProgressRow(
                             label: name,
-                            current: _accessoryValues[name] ??
-                                TrainingState.defaultAccessoryValue(name),
+                            current: _accessoryValues[name] ?? 0,
                             target: TrainingState.defaultAccessoryValue(name),
                             unit: _unitFor(name),
                           )),
                       ...accessories.map((name) => MethodLiftCounterRow(
                             label: name,
-                            value: _accessoryValues[name] ??
-                                TrainingState.defaultAccessoryValue(name),
+                            value: _accessoryValues[name] ?? 0,
                             unit: _unitFor(name),
                             step: _stepFor(name),
                             onChanged: (next) => setState(() {

@@ -106,7 +106,8 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
     final setBreakdown = sets
         .asMap()
         .entries
-        .map((e) => 'Set ${e.key + 1}: ${e.value} reps')
+        .map((e) =>
+            'Set ${e.key + 1}: ${trainingState.activeTotalWorkSetExercises[e.key]} ${e.value} reps')
         .join('\n');
 
     unawaited(CalisthenicsReminderService.cancel());
@@ -490,7 +491,9 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
                       backgroundColor: AppTheme.subtleFill(context),
                       child: Text('#${idx + 1}'),
                     ),
-                    title: Text('Set ${idx + 1}: $reps reps'),
+                    title: Text(
+                        '${trainingState.activeTotalWorkSetExercises[idx]}: $reps reps'),
+                    subtitle: Text('Set ${idx + 1}'),
                     trailing: IconButton(
                       icon: Icon(Icons.delete_outline,
                           color: AppTheme.mutedText(context)),
@@ -532,15 +535,13 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
                       const SizedBox(height: 10),
                       ...accessories.map((name) => MethodLiftProgressRow(
                             label: name,
-                            current: _accessoryValues[name] ??
-                                TrainingState.defaultAccessoryValue(name),
+                            current: _accessoryValues[name] ?? 0,
                             target: TrainingState.defaultAccessoryValue(name),
                             unit: _unitFor(name),
                           )),
                       ...accessories.map((name) => MethodLiftCounterRow(
                             label: name,
-                            value: _accessoryValues[name] ??
-                                TrainingState.defaultAccessoryValue(name),
+                            value: _accessoryValues[name] ?? 0,
                             unit: _unitFor(name),
                             step: _stepFor(name),
                             onChanged: (next) => setState(() {

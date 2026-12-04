@@ -529,6 +529,8 @@ class TrainingState extends ChangeNotifier {
   String _activeTotalWorkModel = 'daily'; // 'daily' or 'weekly'
   int _activeTotalWorkTargetReps = 70;
   final List<int> _activeTotalWorkSets = [];
+  // Movement name for each entry of [_activeTotalWorkSets] (same index).
+  final List<String> _activeTotalWorkSetExercises = [];
 
   static const List<String> officialBookAccessories = [
     'Bicep Curls (2 x 10–12)',
@@ -1218,10 +1220,20 @@ class TrainingState extends ChangeNotifier {
 
   /// Total value logged today for [name], or null when it was not logged.
   CalisthenicsAccessoryLog? frequencyAccessoryLogFor(String name) {
-    for (final log in _todayFrequencyAccessories.reversed) {
-      if (log.name == name) return log;
+    var total = 0;
+    CalisthenicsAccessoryLog? last;
+    for (final log in _todayFrequencyAccessories) {
+      if (log.name != name) continue;
+      total += log.value;
+      last = log;
     }
-    return null;
+    if (last == null) return null;
+    return CalisthenicsAccessoryLog(
+      name: name,
+      value: total,
+      unit: last.unit,
+      timestamp: last.timestamp,
+    );
   }
 
   /// Human readable summary used in history details and forum posts.
@@ -1293,8 +1305,23 @@ class TrainingState extends ChangeNotifier {
   String get activeTotalWorkModel => _activeTotalWorkModel;
   int get activeTotalWorkTargetReps => _activeTotalWorkTargetReps;
   List<int> get activeTotalWorkSets => List.unmodifiable(_activeTotalWorkSets);
+  List<String> get activeTotalWorkSetExercises =>
+      List.unmodifiable(_activeTotalWorkSetExercises);
+
+  /// Cumulative reps logged for [exercise] in the current session.
+  int totalWorkRepsFor(String exercise) {
+    var total = 0;
+    for (var i = 0; i < _activeTotalWorkSets.length; i++) {
+      if (_activeTotalWorkSetExercises[i] == exercise) {
+        total += _activeTotalWorkSets[i];
+      }
+    }
+    return total;
+  }
+
+  /// Cumulative reps for the selected movement.
   int get activeTotalWorkCompletedReps =>
-      _activeTotalWorkSets.fold(0, (s, r) => s + r);
+      totalWorkRepsFor(_activeTotalWorkExercise);
   int get activeTotalWorkRemainingReps =>
       (_activeTotalWorkTargetReps - activeTotalWorkCompletedReps)
           .clamp(0, _activeTotalWorkTargetReps);
@@ -1463,6 +1490,7 @@ class TrainingState extends ChangeNotifier {
       'activeTotalWorkModel': _activeTotalWorkModel,
       'activeTotalWorkTargetReps': _activeTotalWorkTargetReps,
       'activeTotalWorkSets': _activeTotalWorkSets,
+      'activeTotalWorkSetExercises': _activeTotalWorkSetExercises,
       'forumSignedIn': _forumSignedIn,
       'forumDisplayName': _forumDisplayName,
       'forumUrl': _forumUrl,
@@ -1663,6 +1691,19 @@ class TrainingState extends ChangeNotifier {
         (map['activeTotalWorkSets'] as List<dynamic>? ?? <dynamic>[])
             .whereType<int>(),
       );
+    _activeTotalWorkSetExercises
+      ..clear()
+      ..addAll(
+        (map['activeTotalWorkSetExercises'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<String>(),
+      );
+    // Older saves had no per-set movement: attribute them to the selected one.
+    while (_activeTotalWorkSetExercises.length < _activeTotalWorkSets.length) {
+      _activeTotalWorkSetExercises.add(_activeTotalWorkExercise);
+    }
+    if (_activeTotalWorkSetExercises.length > _activeTotalWorkSets.length) {
+      _activeTotalWorkSetExercises.length = _activeTotalWorkSets.length;
+    }
 
     _forumSignedIn = map['forumSignedIn'] as bool? ?? false;
     _forumDisplayName = map['forumDisplayName'] as String? ?? '';
@@ -2512,6 +2553,7 @@ class TrainingState extends ChangeNotifier {
   void addTotalWorkSet(int reps) {
     if (reps > 0) {
       _activeTotalWorkSets.add(reps);
+      _activeTotalWorkSetExercises.add(_activeTotalWorkExercise);
       _notifyAndPersist();
     }
   }
@@ -2519,12 +2561,14 @@ class TrainingState extends ChangeNotifier {
   void removeTotalWorkSet(int index) {
     if (index >= 0 && index < _activeTotalWorkSets.length) {
       _activeTotalWorkSets.removeAt(index);
+      _activeTotalWorkSetExercises.removeAt(index);
       _notifyAndPersist();
     }
   }
 
   void resetActiveTotalWorkSession() {
     _activeTotalWorkSets.clear();
+    _activeTotalWorkSetExercises.clear();
     _notifyAndPersist();
   }
 
@@ -2629,6 +2673,26 @@ class TrainingState extends ChangeNotifier {
             'Protein: ${proteinGrams}g, Calories: $calories${note.isEmpty ? '' : '\nNote: $note'}',
       ),
     );
+    _notifyAndPersist();
+  }
+
+  /// Deletes a logged diet entry and removes its macros from today's totals.
+  void deleteDietEntry(String id) {
+    final index = _history
+        .indexWhere((e) => e.id == id && e.category == HistoryCategory.diet);
+    if (index == -1) return;
+    final entry = _history.removeAt(index);
+    final now = DateTime.now();
+    final isToday = entry.timestamp.year == now.year &&
+        entry.timestamp.month == now.month &&
+        entry.timestamp.day == now.day;
+    if (isToday) {
+      _rollMacroDayIfNeeded();
+      _dailyProteinConsumed =
+          (_dailyProteinConsumed - (entry.proteinGrams ?? 0)).clamp(0, 20000);
+      _dailyCaloriesConsumed =
+          (_dailyCaloriesConsumed - (entry.calories ?? 0)).clamp(0, 20000);
+    }
     _notifyAndPersist();
   }
 

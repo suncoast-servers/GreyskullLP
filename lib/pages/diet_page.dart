@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:greyskull_lp/models/food_search_result.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/themes/theme.dart';
+import 'package:greyskull_lp/ui/gs_dialog.dart';
 import 'package:greyskull_lp/services/food_search_service.dart';
 import 'package:greyskull_lp/widgets/body_measurements_card.dart';
 
@@ -117,6 +118,28 @@ class _DietPageState extends State<DietPage> {
     );
   }
 
+  Future<void> _confirmDelete(
+      BuildContext context, HistoryEntry entry, String label) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => GsAlertDialog(
+        title: const Text('Delete food log?'),
+        content: Text('Remove "$label" from today?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) trainingState.deleteDietEntry(entry.id);
+  }
+
   List<Widget> _loggedTodaySection(BuildContext context) {
     final now = DateTime.now();
     final todayEntries = trainingState.history
@@ -168,6 +191,8 @@ class _DietPageState extends State<DietPage> {
             margin: const EdgeInsets.symmetric(vertical: 3),
             child: ListTile(
               dense: true,
+              onLongPress: () => _confirmDelete(
+                  context, entry, note.isEmpty ? 'Diet intake' : note),
               leading: Icon(Icons.restaurant_outlined,
                   size: 20, color: Theme.of(context).colorScheme.secondary),
               title: Text(note.isEmpty ? 'Diet intake' : note,
