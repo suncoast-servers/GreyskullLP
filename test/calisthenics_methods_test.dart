@@ -18,12 +18,13 @@ void main() {
   issueFixesTests();
   group('TrainingState Calisthenics & History Unit Tests', () {
     test('FrequencySet serializes to/from json cleanly', () {
-      final set = FrequencySet(pushUps: 15, chinUps: 5, usedNegatives: true);
+      final set = FrequencySet(pushUps: 15, chinUps: 0, negativeChinUps: 5);
       final json = set.toJsonMap();
       final revived = FrequencySet.fromJsonMap(json);
 
       expect(revived.pushUps, 15);
-      expect(revived.chinUps, 5);
+      expect(revived.chinUps, 0);
+      expect(revived.negativeChinUps, 5);
       expect(revived.usedNegatives, true);
     });
 
@@ -31,12 +32,13 @@ void main() {
       final state = TrainingState();
       expect(state.todayFrequencySets, isEmpty);
 
-      state.addFrequencySet(pushUps: 10, chinUps: 3, usedNegatives: false);
-      state.addFrequencySet(pushUps: 15, chinUps: 4, usedNegatives: true);
+      state.addFrequencySet(pushUps: 10, chinUps: 3);
+      state.addFrequencySet(pushUps: 15, chinUps: 0, negativeChinUps: 4);
 
       expect(state.todayFrequencySets.length, 2);
       expect(state.todayFrequencyPushUps, 25);
-      expect(state.todayFrequencyChinUps, 7);
+      expect(state.todayFrequencyChinUps, 3);
+      expect(state.todayFrequencyNegativeChinUps, 4);
 
       state.removeFrequencySet(0);
       expect(state.todayFrequencySets.length, 1);

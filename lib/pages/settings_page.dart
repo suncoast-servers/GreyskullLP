@@ -61,7 +61,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Local-first. Every change is saved on this device.',
+                            'Everything is saved on this device.',
                             style: TextStyle(
                               fontFamily: GsFont.body,
                               fontSize: 11,
@@ -148,7 +148,7 @@ class SettingsPage extends StatelessWidget {
                 context,
                 svg: 'cloud',
                 title: 'Backup & data',
-                subtitle: 'Export, restore, privacy & demo data',
+                subtitle: 'Export, restore, privacy & sample data',
                 page: const DataSettingsPage(),
               ),
               const GsSectionTitle('Help'),
@@ -167,7 +167,7 @@ class SettingsPage extends StatelessWidget {
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
-                      '100% local-first · no account required',
+                      'Stays on your phone · no account required',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: GsFont.body,

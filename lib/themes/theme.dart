@@ -511,10 +511,9 @@ class AppTheme {
 
   /// Accent colours for analytics and status surfaces.
   ///
-  /// Completed/positive states use the skin's gold (secondary) so the
-  /// interface stays on the Greyskull motif (issue #105).
-  static Color positiveAccent(BuildContext context) =>
-      Theme.of(context).colorScheme.secondary;
+  /// Completed/positive states use the active skin's accent color, never
+  /// green. Use a checkmark icon when a "done" cue is needed.
+  static Color positiveAccent(BuildContext context) => context.gs.accent;
 
   static Color negativeAccent(BuildContext context) =>
       Theme.of(context).colorScheme.error;

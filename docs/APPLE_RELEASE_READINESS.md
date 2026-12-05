@@ -14,7 +14,7 @@
 
 | Platform | ID in this repo today | Notes |
 |----------|------------------------|--------|
-| **iOS** | `com.example.greyskullLp` | Flutter/Xcode default in `ios/Runner.xcodeproj/project.pbxproj` — change before App Store. |
+| **iOS** | `com.example.greyskullLp` | Flutter/Xcode default in `ios/Runner.xcodeproj/project.pbxproj` - change before App Store. |
 | **Android** | `com.app.greyskull` | `applicationId` in `android/app/build.gradle` (Play package name). |
 
 **Before first store upload:** Ryan picks one production bundle/package ID (e.g. `com.suncoastservers.greyskull`) and aligns **both** platforms in a dedicated issue/PR. Per project rules, production ID changes require Ryan’s written approval (Upwork + linked issue).
@@ -126,7 +126,7 @@ Apple requires disclosing all data collected in the App Store privacy questionna
 ## 5. App Store Listing Draft & Asset Guidelines
 
 ### Store Metadata
-- **App Name**: `Greyskull LP — Workout Tracker` (max 30 characters)
+- **App Name**: `Greyskull LP - Workout Tracker` (max 30 characters)
 - **Subtitle**: `Official Johnny Pain Program` (max 30 characters)
 - **Category**: Health & Fitness
 - **Age Rating**: 4+

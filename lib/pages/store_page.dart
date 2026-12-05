@@ -48,7 +48,7 @@ class StorePage extends StatelessWidget {
             const SizedBox(height: 8),
             const Text(
               'Shop books, apparel, and coaching on the official Greyskull Nation storefront. '
-              'Opens in your browser with no in-app purchase or API keys required.',
+              'Opens in your browser. No in-app purchase needed.',
             ),
             const SizedBox(height: 16),
             Text('URL: $url',

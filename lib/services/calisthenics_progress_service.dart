@@ -50,6 +50,10 @@ class CalisthenicsProgressService {
       final chinUps = entry.chinUps ?? 0;
       if (pushUps > 0) add('Push-ups', entry.timestamp, pushUps.toDouble());
       if (chinUps > 0) add('Chin-ups', entry.timestamp, chinUps.toDouble());
+      final negatives = entry.negativeChinUps ?? 0;
+      if (negatives > 0) {
+        add('Negative chin-ups', entry.timestamp, negatives.toDouble());
+      }
 
       final raw = entry.methodMetadata?['accessories'];
       final summaries = raw is List

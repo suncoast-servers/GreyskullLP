@@ -1,4 +1,4 @@
-# Founder Storefront Integration — Greyskull LP
+# Founder Storefront Integration - Greyskull LP
 
 **Owner / Product Authority:** [@TheDevWhoSaysNi](https://github.com/TheDevWhoSaysNi)  
 **Delivery Lead:** [@umerwaqas92](https://github.com/umerwaqas92)  
@@ -13,9 +13,9 @@
 - **Host / Platform:** **Shopify** (Confirmed via response headers: `powered-by: Shopify`, `cdn.shopify.com`, `_shopify_essential`, Shopify complexity headers).
 - **CDN & Edge:** Cloudflare with Shopify CDN asset pipelines.
 - **Product Catalog Collections:**
-  - `/collections/ebooks` — **Official Books & Ebooks** (Johnny Pain Greyskull LP manual, Second Edition, specialized templates).
-  - `/collections/coaching` — **Personal Coaching** with Johnny Pain.
-  - `/collections/men` — **Greyskull Nation Apparel** (T-shirts, hoodies, lifting merchandise).
+  - `/collections/ebooks` - **Official Books & Ebooks** (Johnny Pain Greyskull LP manual, Second Edition, specialized templates).
+  - `/collections/coaching` - **Personal Coaching** with Johnny Pain.
+  - `/collections/men` - **Greyskull Nation Apparel** (T-shirts, hoodies, lifting merchandise).
 
 ---
 

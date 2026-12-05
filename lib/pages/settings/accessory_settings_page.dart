@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/pages/settings/settings_save.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/pages/settings/settings_common.dart';
 import 'package:greyskull_lp/themes/gs_tokens.dart';
@@ -12,8 +13,8 @@ class AccessorySettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.gs;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Accessories')),
+    return SettingsPageScaffold(
+      title: 'Accessories',
       body: AnimatedBuilder(
         animation: trainingState,
         builder: (context, _) {

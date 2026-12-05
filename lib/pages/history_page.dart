@@ -61,12 +61,13 @@ class _HistoryPageState extends State<HistoryPage> {
     final titleController = TextEditingController(text: entry.title);
     final pushUpsController =
         TextEditingController(text: (entry.pushUps ?? 0).toString());
-    final chinUpsController =
-        TextEditingController(text: (entry.chinUps ?? 0).toString());
+    final chinUpsController = TextEditingController(
+        text: ((entry.chinUps ?? 0) + (entry.negativeChinUps ?? 0)).toString());
     final setsCountController = TextEditingController(
       text: (entry.methodMetadata?['setsCount'] as int? ?? 1).toString(),
     );
-    bool usedNegatives = entry.details.contains('negatives used') ||
+    bool usedNegatives = (entry.negativeChinUps ?? 0) > 0 ||
+        entry.details.contains('negatives used') ||
         (entry.methodMetadata?['usedNegatives'] as bool? ?? false);
     final notesController = TextEditingController(text: entry.details);
 
@@ -148,7 +149,8 @@ class _HistoryPageState extends State<HistoryPage> {
                 final updated = entry.copyWith(
                   title: titleController.text.trim(),
                   pushUps: newPushUps,
-                  chinUps: newChinUps,
+                  chinUps: usedNegatives ? 0 : newChinUps,
+                  negativeChinUps: usedNegatives ? newChinUps : 0,
                   details:
                       'Total Push-ups: $newPushUps\nTotal Chin-ups: $newChinUps${usedNegatives ? ' (negatives used)' : ''}\nSets completed: $newSets\n\nNotes:\n${notesController.text.trim()}',
                   methodMetadata: meta,
@@ -184,7 +186,8 @@ class _HistoryPageState extends State<HistoryPage> {
     final laddersCountController = TextEditingController(
       text: (entry.methodMetadata?['laddersCount'] as int? ?? 1).toString(),
     );
-    bool usedNegatives = entry.details.contains('negatives used') ||
+    bool usedNegatives = (entry.negativeChinUps ?? 0) > 0 ||
+        entry.details.contains('negatives used') ||
         (entry.methodMetadata?['usedNegatives'] as bool? ?? false);
     final notesController = TextEditingController(text: entry.details);
 
@@ -285,7 +288,8 @@ class _HistoryPageState extends State<HistoryPage> {
                 final updated = entry.copyWith(
                   title: titleController.text.trim(),
                   pushUps: isPushUp ? newReps : 0,
-                  chinUps: isPushUp ? 0 : newReps,
+                  chinUps: isPushUp || usedNegatives ? 0 : newReps,
+                  negativeChinUps: !isPushUp && usedNegatives ? newReps : 0,
                   details:
                       'Exercise: $exercise${usedNegatives ? ' (negatives used)' : ''}\nTotal Reps: $newReps\nLadders completed: $newLadders\nPeak Rung: $newPeak\n\nNotes:\n${notesController.text.trim()}',
                   methodMetadata: meta,
@@ -322,7 +326,8 @@ class _HistoryPageState extends State<HistoryPage> {
     final setsCountController = TextEditingController(
       text: (entry.methodMetadata?['setsCount'] as int? ?? 1).toString(),
     );
-    bool usedNegatives = entry.details.contains('negatives used') ||
+    bool usedNegatives = (entry.negativeChinUps ?? 0) > 0 ||
+        entry.details.contains('negatives used') ||
         (entry.methodMetadata?['usedNegatives'] as bool? ?? false);
     final notesController = TextEditingController(text: entry.details);
 
@@ -448,7 +453,8 @@ class _HistoryPageState extends State<HistoryPage> {
                 final updated = entry.copyWith(
                   title: titleController.text.trim(),
                   pushUps: isPushUp ? newTotal : 0,
-                  chinUps: isChin ? newTotal : 0,
+                  chinUps: isChin && !usedNegatives ? newTotal : 0,
+                  negativeChinUps: isChin && usedNegatives ? newTotal : 0,
                   details:
                       'Exercise: $exercise${usedNegatives ? ' (negatives used)' : ''}\nModel: ${model == 'daily' ? 'Daily Work Target' : 'Weekly Work Target'}\nTarget: $newTarget reps\nCompleted: $newTotal reps in $newSets sets\n\nNotes:\n${notesController.text.trim()}',
                   methodMetadata: meta,

@@ -780,7 +780,7 @@ class GsTabItem {
 
 /// Six-destination bottom bar matching the prototype's `.tabbar`.
 ///
-/// The app keeps its existing destinations — only the chrome changed.
+/// The app keeps its existing destinations - only the chrome changed.
 class GsTabBar extends StatelessWidget {
   const GsTabBar({
     super.key,

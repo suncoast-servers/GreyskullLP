@@ -5,14 +5,14 @@
 [![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Open source](https://img.shields.io/badge/open%20source-Greyskull%20LP-111111)](#)
 
-App development for the official Greyskull LP workout program — **free and open source** under [Suncoast Servers](https://github.com/suncoast-servers).
+App development for the official Greyskull LP workout program - **free and open source** under [Suncoast Servers](https://github.com/suncoast-servers).
 
 **Organization:** [suncoast-servers](https://github.com/suncoast-servers) · **Project lead / merge authority:** [@TheDevWhoSaysNi](https://github.com/TheDevWhoSaysNi) · **Delivery lead:** [@umerwaqas92](https://github.com/umerwaqas92)
 
 ## Description
 GreyskullLP is a fitness app designed to help users track their workout routines and progress. The app offers customizable exercises and allows users to monitor their improvements over time. This project has been sanctioned by Johnny Pain, the author of the official workout plan, and I am working on this with his permission.
 
-**Official program reference (in repo):** [Greyskull LP, 3rd edition (PDF)](docs/reference/Greyskull_LP_3rd_edition.pdf) — see [`docs/reference/README.md`](docs/reference/README.md). Feature work should match this text (`lib/program/program_source.dart`).
+**Official program reference (in repo):** [Greyskull LP, 3rd edition (PDF)](docs/reference/Greyskull_LP_3rd_edition.pdf) - see [`docs/reference/README.md`](docs/reference/README.md). Feature work should match this text (`lib/program/program_source.dart`).
 
 ## Features
 - User-friendly interface for inputting workouts.
@@ -93,8 +93,8 @@ This repo uses **pull requests into `main`**. Direct pushes to `main` are blocke
 
 | Doc | Audience |
 |-----|----------|
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Everyone — links org policy + repo workflow |
-| [docs/COLLABORATOR.md](docs/COLLABORATOR.md) | Contractors — clone, branches, Flutter checks |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Everyone - links org policy + repo workflow |
+| [docs/COLLABORATOR.md](docs/COLLABORATOR.md) | Contractors - clone, branches, Flutter checks |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Priorities and release phases |
 | [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) | v1 product specification |
 | [AGENTS.md](AGENTS.md) | AI coding assistants |

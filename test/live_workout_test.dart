@@ -54,7 +54,7 @@ void main() {
       await tester.tap(_setCircle(lift.name, amrapIndex));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('set ${amrapIndex + 1} reps'), findsOneWidget);
+      expect(find.textContaining('set ${amrapIndex + 1}'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.add_circle_outline));
       await tester.pump();
       await tester.tap(find.text('Save'));
@@ -72,7 +72,7 @@ void main() {
       await tester.longPress(_setCircle(liftName, 0));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('set 1 reps'), findsOneWidget);
+      expect(find.textContaining('set 1'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.remove_circle_outline));
       await tester.pump();
       await tester.tap(find.text('Save'));
@@ -98,9 +98,19 @@ void main() {
         (tester) async {
       await pumpLive(tester);
 
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), '100');
-      await tester.enterText(fields.at(1), '10');
+      // Bottom fields are gone (#134); weight and reps live on the set.
+      expect(find.text('Working Weight (lbs)'), findsNothing);
+      final lift = trainingState.currentTemplateWorkout.coreLifts.first;
+      await tester.longPress(_setCircle(lift.name, lift.sets - 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byKey(const ValueKey('set-weight-field')), '100');
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byIcon(Icons.add_circle_outline));
+        await tester.pump();
+      }
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
 
       final logButton = find.text("Log Today's Barbell Workout to History");
       await tester.scrollUntilVisible(
@@ -114,6 +124,34 @@ void main() {
 
       expect(find.textContaining('Next session:'), findsOneWidget);
       expect(find.textContaining('Workout logged!'), findsOneWidget);
+    });
+
+    testWidgets('long-press weight is logged to history and bumps next weight',
+        (tester) async {
+      await pumpLive(tester);
+      final lift = trainingState.currentTemplateWorkout.coreLifts.first;
+      await tester.longPress(_setCircle(lift.name, lift.sets - 1));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byKey(const ValueKey('set-weight-field')), '100');
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byIcon(Icons.add_circle_outline));
+        await tester.pump();
+      }
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final logButton = find.text("Log Today's Barbell Workout to History");
+      await tester.scrollUntilVisible(logButton, 300,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(logButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(
+          trainingState.history.first.details, contains('100.0 lbs x 10 reps'));
+      expect(trainingState.nextSessionWeight(lift.name),
+          100 + (lift.isUpperBody ? 5.0 : 10.0));
     });
 
     test('AMRAP 10+ reps bumps next session weight by upper/lower rule', () {
