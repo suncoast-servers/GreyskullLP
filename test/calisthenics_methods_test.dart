@@ -526,5 +526,48 @@ void issueFixesTests() {
               name: 'Chicken breast', calories: 165, protein: 31),
           isTrue);
     });
+
+    test('ladder accessory totals sum sets, delete and Clear All (#137)', () {
+      final state = TrainingState();
+      state.logLadderAccessory('Dips', value: 10);
+      state.logLadderAccessory('Dips', value: 9);
+      expect(state.ladderAccessoryLogFor('Dips')!.value, 19);
+
+      state.removeLadderAccessoryLog(1);
+      expect(state.ladderAccessoryLogFor('Dips')!.value, 10);
+
+      state.resetActiveLadderSession();
+      expect(state.todayLadderAccessories, isEmpty);
+      expect(state.ladderAccessoryLogFor('Dips'), isNull);
+    });
+
+    test('total work accessory totals sum sets, delete and Clear All (#138)',
+        () {
+      final state = TrainingState();
+      state.logTotalWorkAccessory('Push-ups', value: 10);
+      state.logTotalWorkAccessory('Push-ups', value: 9);
+      expect(state.totalWorkAccessoryLogFor('Push-ups')!.value, 19);
+
+      state.removeTotalWorkAccessoryLog(1);
+      expect(state.totalWorkAccessoryLogFor('Push-ups')!.value, 10);
+
+      state.resetActiveTotalWorkSession();
+      expect(state.todayTotalWorkAccessories, isEmpty);
+      expect(state.totalWorkAccessoryLogFor('Push-ups'), isNull);
+    });
+
+    test('ladder and total work accessory logs survive backup round-trip',
+        () async {
+      final state = TrainingState();
+      state.logLadderAccessory('Dips', value: 12);
+      state.logTotalWorkAccessory('Rows', value: 15);
+
+      final payload = state.exportBackupJson();
+      final restored = TrainingState();
+      expect(await restored.importBackupJson(payload), isTrue);
+
+      expect(restored.ladderAccessoryLogFor('Dips')!.value, 12);
+      expect(restored.totalWorkAccessoryLogFor('Rows')!.value, 15);
+    });
   });
 }

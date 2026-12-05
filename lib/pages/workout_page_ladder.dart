@@ -41,10 +41,33 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
       ? 5
       : 1;
 
-  String _summaryFor(String name) {
-    final value =
-        _accessoryValues[name] ?? TrainingState.defaultAccessoryValue(name);
-    return '$name ($value${_unitFor(name) == 's' ? 's' : ' reps'})';
+  int _accessoryValue(String name) =>
+      _accessoryValues[name] ?? TrainingState.defaultAccessoryValue(name);
+
+  void _logAccessories() {
+    var logged = 0;
+    for (final name in _touchedAccessories) {
+      final value = _accessoryValue(name);
+      if (value <= 0) continue;
+      trainingState.logLadderAccessory(
+        name,
+        value: value,
+        unit: TrainingState.measurementForAccessory(name),
+      );
+      logged++;
+    }
+    _touchedAccessories.clear();
+    if (logged == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Choose at least one accessory value to log.')),
+      );
+      return;
+    }
+    setState(() => _accessoryValues.clear());
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Accessory set logged.')),
+    );
   }
 
   void _completeRung() {
@@ -102,16 +125,9 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
     final totalReps = trainingState.activeLadderTotalReps;
     final peak = trainingState.activeLadderPeakRung;
 
-    final configuredAccessories =
-        trainingState.getCalisthenicsAccessories(DailyMethod.ladder);
-    final accessorySummaries = <String>[];
-    for (final acc in configuredAccessories) {
-      if (_touchedAccessories.contains(acc) &&
-          (_accessoryValues[acc] ?? TrainingState.defaultAccessoryValue(acc)) >
-              0) {
-        accessorySummaries.add(_summaryFor(acc));
-      }
-    }
+    final accessorySummaries = trainingState.todayLadderAccessories
+        .map((log) => '${log.name} (${log.formattedValue})')
+        .toList();
     final optional = accessorySummaries.isEmpty
         ? 'None configured'
         : accessorySummaries.join(', ');
@@ -440,13 +456,16 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                       const SizedBox(height: 10),
                       ...accessories.map((name) => MethodLiftProgressRow(
                             label: name,
-                            current: _accessoryValues[name] ?? 0,
+                            current: trainingState
+                                    .ladderAccessoryLogFor(name)
+                                    ?.value ??
+                                0,
                             target: TrainingState.defaultAccessoryValue(name),
                             unit: _unitFor(name),
                           )),
                       ...accessories.map((name) => MethodLiftCounterRow(
                             label: name,
-                            value: _accessoryValues[name] ?? 0,
+                            value: _accessoryValue(name),
                             unit: _unitFor(name),
                             step: _stepFor(name),
                             onChanged: (next) => setState(() {
@@ -454,6 +473,53 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                               _touchedAccessories.add(name);
                             }),
                           )),
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _logAccessories,
+                          icon: const Icon(Icons.add_task),
+                          label: const Text('Log Accessory Set'),
+                        ),
+                      ),
+                      if (trainingState.todayLadderAccessories.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Logged Accessory Sets',
+                              style: TextStyle(
+                                  fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
+                            TextButton(
+                              onPressed:
+                                  trainingState.clearTodayLadderAccessories,
+                              child: Text(
+                                'Clear Accessories',
+                                style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error),
+                              ),
+                            ),
+                          ],
+                        ),
+                        ...trainingState.todayLadderAccessories
+                            .asMap()
+                            .entries
+                            .map((entry) => ListTile(
+                                  dense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                      '${entry.value.name} · ${entry.value.formattedValue}'),
+                                  trailing: IconButton(
+                                    tooltip: 'Delete accessory set',
+                                    icon: const Icon(Icons.delete_outline,
+                                        size: 20),
+                                    onPressed: () => trainingState
+                                        .removeLadderAccessoryLog(entry.key),
+                                  ),
+                                )),
+                      ],
                     ],
                   ),
                 ),

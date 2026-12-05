@@ -522,6 +522,7 @@ class TrainingState extends ChangeNotifier {
   bool _activeLadderUsedNegatives = false;
   final List<List<int>> _activeCompletedLadders = [];
   final List<int> _activeCurrentLadderRungs = [];
+  final List<CalisthenicsAccessoryLog> _todayLadderAccessories = [];
 
   // In-progress Total Work Method state (persisted across tab/method switching)
   String _activeTotalWorkExercise = 'Push-ups';
@@ -531,6 +532,7 @@ class TrainingState extends ChangeNotifier {
   final List<int> _activeTotalWorkSets = [];
   // Movement name for each entry of [_activeTotalWorkSets] (same index).
   final List<String> _activeTotalWorkSetExercises = [];
+  final List<CalisthenicsAccessoryLog> _todayTotalWorkAccessories = [];
 
   static const List<String> officialBookAccessories = [
     'Bicep Curls (2 x 10–12)',
@@ -1218,11 +1220,13 @@ class TrainingState extends ChangeNotifier {
   Set<String> get completedFrequencyAccessories =>
       _todayFrequencyAccessories.map((log) => log.name).toSet();
 
-  /// Total value logged today for [name], or null when it was not logged.
-  CalisthenicsAccessoryLog? frequencyAccessoryLogFor(String name) {
+  static CalisthenicsAccessoryLog? _accessoryLogFor(
+    List<CalisthenicsAccessoryLog> logs,
+    String name,
+  ) {
     var total = 0;
     CalisthenicsAccessoryLog? last;
-    for (final log in _todayFrequencyAccessories) {
+    for (final log in logs) {
       if (log.name != name) continue;
       total += log.value;
       last = log;
@@ -1236,13 +1240,36 @@ class TrainingState extends ChangeNotifier {
     );
   }
 
-  /// Human readable summary used in history details and forum posts.
-  String get todayFrequencyAccessorySummary {
-    if (_todayFrequencyAccessories.isEmpty) return 'None';
-    return _todayFrequencyAccessories
-        .map((log) => '${log.name} (${log.formattedValue})')
-        .join(', ');
+  static String _accessorySummary(List<CalisthenicsAccessoryLog> logs) {
+    if (logs.isEmpty) return 'None';
+    return logs.map((log) => '${log.name} (${log.formattedValue})').join(', ');
   }
+
+  /// Total value logged today for [name], or null when it was not logged.
+  CalisthenicsAccessoryLog? frequencyAccessoryLogFor(String name) =>
+      _accessoryLogFor(_todayFrequencyAccessories, name);
+
+  /// Human readable summary used in history details and forum posts.
+  String get todayFrequencyAccessorySummary =>
+      _accessorySummary(_todayFrequencyAccessories);
+
+  List<CalisthenicsAccessoryLog> get todayLadderAccessories =>
+      List<CalisthenicsAccessoryLog>.unmodifiable(_todayLadderAccessories);
+
+  CalisthenicsAccessoryLog? ladderAccessoryLogFor(String name) =>
+      _accessoryLogFor(_todayLadderAccessories, name);
+
+  String get todayLadderAccessorySummary =>
+      _accessorySummary(_todayLadderAccessories);
+
+  List<CalisthenicsAccessoryLog> get todayTotalWorkAccessories =>
+      List<CalisthenicsAccessoryLog>.unmodifiable(_todayTotalWorkAccessories);
+
+  CalisthenicsAccessoryLog? totalWorkAccessoryLogFor(String name) =>
+      _accessoryLogFor(_todayTotalWorkAccessories, name);
+
+  String get todayTotalWorkAccessorySummary =>
+      _accessorySummary(_todayTotalWorkAccessories);
 
   /// Time-based holds (planks, hangs, carries...) log seconds; dynamic
   /// movements log reps.
@@ -1502,6 +1529,8 @@ class TrainingState extends ChangeNotifier {
       'activeLadderUsedNegatives': _activeLadderUsedNegatives,
       'activeCompletedLadders': _activeCompletedLadders,
       'activeCurrentLadderRungs': _activeCurrentLadderRungs,
+      'todayLadderAccessories':
+          _todayLadderAccessories.map((log) => log.toJsonMap()).toList(),
       // Total Work in-progress state
       'activeTotalWorkExercise': _activeTotalWorkExercise,
       'activeTotalWorkUsedNegatives': _activeTotalWorkUsedNegatives,
@@ -1509,6 +1538,8 @@ class TrainingState extends ChangeNotifier {
       'activeTotalWorkTargetReps': _activeTotalWorkTargetReps,
       'activeTotalWorkSets': _activeTotalWorkSets,
       'activeTotalWorkSetExercises': _activeTotalWorkSetExercises,
+      'todayTotalWorkAccessories':
+          _todayTotalWorkAccessories.map((log) => log.toJsonMap()).toList(),
       'forumSignedIn': _forumSignedIn,
       'forumDisplayName': _forumDisplayName,
       'forumUrl': _forumUrl,
@@ -1694,6 +1725,15 @@ class TrainingState extends ChangeNotifier {
         (map['activeCurrentLadderRungs'] as List<dynamic>? ?? <dynamic>[])
             .whereType<int>(),
       );
+    _todayLadderAccessories
+      ..clear()
+      ..addAll(
+        (map['todayLadderAccessories'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<Map>()
+            .map((item) =>
+                item.map((key, value) => MapEntry(key.toString(), value)))
+            .map(CalisthenicsAccessoryLog.fromJsonMap),
+      );
 
     // Restore Total Work in-progress state
     _activeTotalWorkExercise =
@@ -1722,6 +1762,15 @@ class TrainingState extends ChangeNotifier {
     if (_activeTotalWorkSetExercises.length > _activeTotalWorkSets.length) {
       _activeTotalWorkSetExercises.length = _activeTotalWorkSets.length;
     }
+    _todayTotalWorkAccessories
+      ..clear()
+      ..addAll(
+        (map['todayTotalWorkAccessories'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<Map>()
+            .map((item) =>
+                item.map((key, value) => MapEntry(key.toString(), value)))
+            .map(CalisthenicsAccessoryLog.fromJsonMap),
+      );
 
     _forumSignedIn = map['forumSignedIn'] as bool? ?? false;
     _forumDisplayName = map['forumDisplayName'] as String? ?? '';
@@ -2442,9 +2491,8 @@ class TrainingState extends ChangeNotifier {
     _notifyAndPersist();
   }
 
-  /// Logs an optional accessory for the active day using the correct unit
-  /// (seconds for holds/planks, reps otherwise).
-  CalisthenicsAccessoryLog logFrequencyAccessory(
+  CalisthenicsAccessoryLog _appendAccessory(
+    List<CalisthenicsAccessoryLog> logs,
     String name, {
     int? value,
     AccessoryMeasurement? unit,
@@ -2458,17 +2506,39 @@ class TrainingState extends ChangeNotifier {
       value: resolvedValue,
       unit: resolvedUnit,
     );
-    _todayFrequencyAccessories.add(log);
+    logs.add(log);
     _notifyAndPersist();
     return log;
   }
 
-  void removeFrequencyAccessoryLog(int index) {
-    if (index >= 0 && index < _todayFrequencyAccessories.length) {
-      _todayFrequencyAccessories.removeAt(index);
+  void _removeAccessoryLog(
+    List<CalisthenicsAccessoryLog> logs,
+    int index,
+  ) {
+    if (index >= 0 && index < logs.length) {
+      logs.removeAt(index);
       _notifyAndPersist();
     }
   }
+
+  void _clearAccessories(List<CalisthenicsAccessoryLog> logs) {
+    if (logs.isEmpty) return;
+    logs.clear();
+    _notifyAndPersist();
+  }
+
+  /// Logs an optional accessory for the active day using the correct unit
+  /// (seconds for holds/planks, reps otherwise).
+  CalisthenicsAccessoryLog logFrequencyAccessory(
+    String name, {
+    int? value,
+    AccessoryMeasurement? unit,
+  }) =>
+      _appendAccessory(_todayFrequencyAccessories, name,
+          value: value, unit: unit);
+
+  void removeFrequencyAccessoryLog(int index) =>
+      _removeAccessoryLog(_todayFrequencyAccessories, index);
 
   /// Removes the most recently logged entry for [name], if any.
   void undoFrequencyAccessory(String name) {
@@ -2477,11 +2547,35 @@ class TrainingState extends ChangeNotifier {
     if (index != -1) removeFrequencyAccessoryLog(index);
   }
 
-  void clearTodayFrequencyAccessories() {
-    if (_todayFrequencyAccessories.isEmpty) return;
-    _todayFrequencyAccessories.clear();
-    _notifyAndPersist();
-  }
+  void clearTodayFrequencyAccessories() =>
+      _clearAccessories(_todayFrequencyAccessories);
+
+  CalisthenicsAccessoryLog logLadderAccessory(
+    String name, {
+    int? value,
+    AccessoryMeasurement? unit,
+  }) =>
+      _appendAccessory(_todayLadderAccessories, name, value: value, unit: unit);
+
+  void removeLadderAccessoryLog(int index) =>
+      _removeAccessoryLog(_todayLadderAccessories, index);
+
+  void clearTodayLadderAccessories() =>
+      _clearAccessories(_todayLadderAccessories);
+
+  CalisthenicsAccessoryLog logTotalWorkAccessory(
+    String name, {
+    int? value,
+    AccessoryMeasurement? unit,
+  }) =>
+      _appendAccessory(_todayTotalWorkAccessories, name,
+          value: value, unit: unit);
+
+  void removeTotalWorkAccessoryLog(int index) =>
+      _removeAccessoryLog(_todayTotalWorkAccessories, index);
+
+  void clearTodayTotalWorkAccessories() =>
+      _clearAccessories(_todayTotalWorkAccessories);
 
   /// Marks today's current sets as captured in history so the day-rollover
   /// auto-save only records work that has not been saved yet.
@@ -2535,6 +2629,7 @@ class TrainingState extends ChangeNotifier {
   void resetActiveLadderSession() {
     _activeCompletedLadders.clear();
     _activeCurrentLadderRungs.clear();
+    _todayLadderAccessories.clear();
     _notifyAndPersist();
   }
 
@@ -2587,6 +2682,7 @@ class TrainingState extends ChangeNotifier {
   void resetActiveTotalWorkSession() {
     _activeTotalWorkSets.clear();
     _activeTotalWorkSetExercises.clear();
+    _todayTotalWorkAccessories.clear();
     _notifyAndPersist();
   }
 
