@@ -7,12 +7,27 @@ import 'package:greyskull_lp/themes/gs_tokens.dart';
 import 'package:greyskull_lp/ui/gs_icon.dart';
 import 'package:greyskull_lp/ui/gs_widgets.dart';
 import 'package:greyskull_lp/widgets/achievement_badge.dart';
+import 'package:greyskull_lp/widgets/tutorial_overlay.dart';
 
 /// Dashboard-style home. Every tile and action routes to an existing tab —
 /// no new destinations or data were added.
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   final Function(int) onItemSelected;
   const HomePage({super.key, required this.onItemSelected});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Tutorials.showIfNeeded(context, 'home');
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,22 +39,22 @@ class HomePage extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
           children: <Widget>[
-            _ProgramHero(onTap: () => onItemSelected(0)),
+            _ProgramHero(onTap: () => widget.onItemSelected(0)),
             const SizedBox(height: 12),
-            _TodaySessionCard(onTap: () => onItemSelected(0)),
+            _TodaySessionCard(onTap: () => widget.onItemSelected(0)),
             const SizedBox(height: 12),
-            _StreakCard(onTap: () => onItemSelected(3)),
+            _StreakCard(onTap: () => widget.onItemSelected(3)),
             GsSectionTitle(
               'Recent activity',
               trailing: TextButton(
-                onPressed: () => onItemSelected(4),
+                onPressed: () => widget.onItemSelected(4),
                 child: Text(
                   'View all',
                   style: TextStyle(fontSize: 11, color: tokens.accent),
                 ),
               ),
             ),
-            ..._recentActivity(context, onItemSelected),
+            ..._recentActivity(context, widget.onItemSelected),
             GsSectionTitle(
               'Achievements',
               trailing: TextButton(

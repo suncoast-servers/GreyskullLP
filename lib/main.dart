@@ -85,36 +85,9 @@ class SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: GsPalettes.ironAndBone.bg,
+      backgroundColor: const Color(0xFF000000),
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Image.asset('assets/icon/app_splash_gold.png', width: 220),
-            const SizedBox(height: 20),
-            Text(
-              'GREYSKULL LP',
-              style: TextStyle(
-                fontFamily: GsFont.display,
-                fontSize: 30,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 4,
-                color: GsPalettes.ironAndBone.bone,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'OFFICIAL APP',
-              style: TextStyle(
-                fontFamily: GsFont.body,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 2.4,
-                color: GsPalettes.ironAndBone.accent,
-              ),
-            ),
-          ],
-        ),
+        child: Image.asset('assets/icon/app_splash_icon.png'),
       ),
     );
   }

@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.2.0+2
+version: 0.2.1+3
 
 environment:
   sdk: ^3.5.4
@@ -64,13 +64,13 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icon/app_icon.png"
-  # Full-bleed artwork: black background, no white halo on any launcher (#116).
-  adaptive_icon_background: "#0A0B0D"
+  # Full-circle Skeletor artwork on black (#116); owner restore on v0.2.1.
+  adaptive_icon_background: "#000000"
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
 flutter_native_splash:
-  color: "#0A0B0D" # Iron & Bone background so splash matches the app theme
-  image: assets/icon/app_splash_gold.png # Gold mark, same accent as the UI
+  color: "#000000"
+  image: assets/icon/app_icon.png
   android: true
   ios: true
   fullscreen: true # Optional, removes the status bar if you want a full-screen splash

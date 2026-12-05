@@ -1326,10 +1326,28 @@ class TrainingState extends ChangeNotifier {
       (_activeTotalWorkTargetReps - activeTotalWorkCompletedReps)
           .clamp(0, _activeTotalWorkTargetReps);
 
+  /// Factory-fresh state for first install (Foundation, OG template, no history).
+  void _applyNewInstallDefaults() {
+    _programLevel = ProgramLevel.foundation;
+    _hasCompletedOnboarding = false;
+    _activeBarbellTemplate = BarbellTemplate.ogBase;
+    _seenTutorials.clear();
+    _history.clear();
+    _bodyMeasurements.clear();
+    _todayFrequencySets.clear();
+    _todayFrequencyAccessories.clear();
+    _frequencyDaySavedSetCount = 0;
+    resetActiveLadderSession();
+    resetActiveTotalWorkSession();
+  }
+
   Future<void> loadFromDisk() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_prefsKey);
     if (raw == null || raw.isEmpty) {
+      _applyNewInstallDefaults();
+      await _saveToDisk();
+      notifyListeners();
       return;
     }
 
