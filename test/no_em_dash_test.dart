@@ -7,7 +7,7 @@ void main() {
     final offenders = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is File && f.path.endsWith('.dart')) {
-        if (f.readAsStringSync().contains('—')) offenders.add(f.path);
+        if (f.readAsStringSync().contains(String.fromCharCode(0x2014))) offenders.add(f.path);
       }
     }
     expect(offenders, isEmpty);
