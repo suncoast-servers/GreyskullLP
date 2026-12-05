@@ -580,6 +580,9 @@ class TrainingState extends ChangeNotifier {
   // Totals are always summed from these lists.
   final List<CalisthenicsAccessoryLog> _activeLadderAccessories = [];
   final List<CalisthenicsAccessoryLog> _activeTotalWorkAccessories = [];
+  // Ladder Method accessories performed as ascending rungs (1, 2, 3...) instead
+  // of straight sets (#136). Timed accessories always stay straight sets.
+  final Set<String> _ladderStyleAccessories = <String>{};
 
   // In-progress Total Work Method state (persisted across tab/method switching)
   String _activeTotalWorkExercise = 'Push-ups';
@@ -1613,6 +1616,7 @@ class TrainingState extends ChangeNotifier {
       'activeCurrentLadderExercises': _activeCurrentLadderExercises,
       'activeLadderAccessories':
           _activeLadderAccessories.map((log) => log.toJsonMap()).toList(),
+      'ladderStyleAccessories': _ladderStyleAccessories.toList(),
       'activeTotalWorkAccessories':
           _activeTotalWorkAccessories.map((log) => log.toJsonMap()).toList(),
       // Total Work in-progress state
@@ -1850,6 +1854,15 @@ class TrainingState extends ChangeNotifier {
               .map(CalisthenicsAccessoryLog.fromJsonMap),
         );
     }
+
+    _ladderStyleAccessories
+      ..clear()
+      ..addAll(
+        (map['ladderStyleAccessories'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<String>()
+            .where((name) =>
+                measurementForAccessory(name) != AccessoryMeasurement.seconds),
+      );
 
     // Restore Total Work in-progress state
     _activeTotalWorkExercise =
@@ -2113,8 +2126,11 @@ class TrainingState extends ChangeNotifier {
   void removeCalisthenicsAccessory(DailyMethod method, int index) {
     final currentList = List<String>.from(getCalisthenicsAccessories(method));
     if (index >= 0 && index < currentList.length) {
-      currentList.removeAt(index);
+      final removed = currentList.removeAt(index);
       _customCalisthenicsAccessoriesByMethod[method.name] = currentList;
+      if (method == DailyMethod.ladder) {
+        _ladderStyleAccessories.remove(removed);
+      }
       _notifyAndPersist();
     }
   }
@@ -2133,6 +2149,10 @@ class TrainingState extends ChangeNotifier {
   void resetCalisthenicsAccessoriesToDefault(DailyMethod method) {
     if (_customCalisthenicsAccessoriesByMethod.containsKey(method.name)) {
       _customCalisthenicsAccessoriesByMethod.remove(method.name);
+      if (method == DailyMethod.ladder) {
+        final names = getCalisthenicsAccessories(method).toSet();
+        _ladderStyleAccessories.removeWhere((name) => !names.contains(name));
+      }
       _notifyAndPersist();
     }
   }
@@ -2793,6 +2813,33 @@ class TrainingState extends ChangeNotifier {
       list.removeAt(index);
       _notifyAndPersist();
     }
+  }
+
+  /// Ladder Method accessories that are performed as 1, 2, 3... rungs.
+  ///
+  /// Greyskull LP 3rd edition, The Ladder Method (pp. 64-67), defines ladders
+  /// for chin-ups and push-ups but not for accessories, so both styles are
+  /// offered rather than inventing one (#136).
+  Set<String> get ladderStyleAccessories =>
+      Set<String>.unmodifiable(_ladderStyleAccessories);
+
+  bool isLadderStyleAccessory(String name) =>
+      measurementForAccessory(name) != AccessoryMeasurement.seconds &&
+      _ladderStyleAccessories.contains(name);
+
+  /// Next rung for a ladder-style accessory, based on today's logged rungs.
+  int nextLadderAccessoryRung(String name) =>
+      _activeLadderAccessories.where((log) => log.name == name).length + 1;
+
+  void setAccessoryLadderStyle(String name, bool asLadder) {
+    // Timed accessories (planks, holds) cannot climb in reps.
+    if (measurementForAccessory(name) == AccessoryMeasurement.seconds) {
+      return;
+    }
+    final changed = asLadder
+        ? _ladderStyleAccessories.add(name)
+        : _ladderStyleAccessories.remove(name);
+    if (changed) _notifyAndPersist();
   }
 
   void clearMethodAccessories(DailyMethod method) {

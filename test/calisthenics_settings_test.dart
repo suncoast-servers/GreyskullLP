@@ -27,7 +27,17 @@ void main() {
     expect(find.text('Calisthenics Accessories'), findsOneWidget);
     // Defaults for the three methods are listed here, not on the workout pages.
     expect(find.text('Dips'), findsWidgets);
-    expect(find.text('Inverted Rows'), findsOneWidget);
+    expect(find.text('Inverted Rows'), findsWidgets);
     expect(find.text('Planks'), findsWidgets);
+
+    // Per-accessory ladder style (#136). Timed accessories stay on sets.
+    expect(find.text('Ladder Accessory Style'), findsOneWidget);
+    final dipsSwitch = find.widgetWithText(SwitchListTile, 'Dips');
+    expect(dipsSwitch, findsOneWidget);
+    await tester.tap(dipsSwitch);
+    await tester.pumpAndSettle();
+    expect(trainingState.isLadderStyleAccessory('Dips'), isTrue);
+    expect(find.text('Ladder: 1, 2, 3 reps and up'), findsWidgets);
+    trainingState.setAccessoryLadderStyle('Dips', false);
   });
 }

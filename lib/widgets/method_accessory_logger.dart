@@ -39,6 +39,11 @@ class _MethodAccessoryLoggerState extends State<MethodAccessoryLogger> {
     });
   }
 
+  void _logLadderRung(String name) {
+    final rung = trainingState.nextLadderAccessoryRung(name);
+    trainingState.logMethodAccessory(widget.method, name, value: rung);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -69,16 +74,41 @@ class _MethodAccessoryLoggerState extends State<MethodAccessoryLogger> {
                       target: TrainingState.defaultAccessoryValue(name),
                       unit: _isSeconds(name) ? 's' : 'reps',
                     )),
-                ...names.map((name) => MethodLiftCounterRow(
-                      label: name,
-                      value: _valueFor(name),
-                      unit: _isSeconds(name) ? 's' : 'reps',
-                      step: _isSeconds(name) ? 5 : 1,
-                      onChanged: (next) => setState(() {
-                        _values[name] = next;
-                        _touched.add(name);
-                      }),
-                    )),
+                ...names.map((name) {
+                  if (widget.method == DailyMethod.ladder &&
+                      trainingState.isLadderStyleAccessory(name)) {
+                    final nextRung =
+                        trainingState.nextLadderAccessoryRung(name);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '$name ladder: next rung $nextRung',
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => _logLadderRung(name),
+                            icon: const Icon(Icons.add, size: 16),
+                            label: Text('Log Rung $nextRung'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return MethodLiftCounterRow(
+                    label: name,
+                    value: _valueFor(name),
+                    unit: _isSeconds(name) ? 's' : 'reps',
+                    step: _isSeconds(name) ? 5 : 1,
+                    onChanged: (next) => setState(() {
+                      _values[name] = next;
+                      _touched.add(name);
+                    }),
+                  );
+                }),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,

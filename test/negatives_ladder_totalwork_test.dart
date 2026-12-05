@@ -79,6 +79,33 @@ void main() {
       expect(state.methodAccessoryTotal(DailyMethod.ladder, 'Dips'), 0);
     });
 
+    test('ladder accessory style is per accessory and persists (#136)',
+        () async {
+      final state = TrainingState();
+      expect(state.isLadderStyleAccessory('Dips'), isFalse);
+      expect(state.nextLadderAccessoryRung('Dips'), 1);
+
+      state.setAccessoryLadderStyle('Dips', true);
+      expect(state.isLadderStyleAccessory('Dips'), isTrue);
+      expect(state.isLadderStyleAccessory('Inverted Rows'), isFalse);
+
+      state.logMethodAccessory(DailyMethod.ladder, 'Dips', value: 1);
+      state.logMethodAccessory(DailyMethod.ladder, 'Dips', value: 2);
+      expect(state.nextLadderAccessoryRung('Dips'), 3);
+      expect(state.methodAccessoryTotal(DailyMethod.ladder, 'Dips'), 3);
+
+      final revived = TrainingState();
+      await revived.importBackupJson(state.exportBackupJson());
+      expect(revived.isLadderStyleAccessory('Dips'), isTrue);
+      expect(revived.nextLadderAccessoryRung('Dips'), 3);
+    });
+
+    test('timed accessories stay straight sets (#136)', () {
+      final state = TrainingState();
+      state.setAccessoryLadderStyle('Planks', true);
+      expect(state.isLadderStyleAccessory('Planks'), isFalse);
+    });
+
     test('ladder session reset also clears accessories', () {
       final state = TrainingState();
       state.logMethodAccessory(DailyMethod.ladder, 'Dips', value: 5);

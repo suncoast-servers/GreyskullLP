@@ -336,6 +336,33 @@ void main() {
       expect(find.text('Total Reps'), findsOneWidget);
     });
 
+    testWidgets('ladder-style accessories log ascending rungs (#136)',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      trainingState.setAccessoryLadderStyle('Dips', true);
+      addTearDown(() => trainingState.setAccessoryLadderStyle('Dips', false));
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: WorkoutPageLadder()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+          find.text('Dips ladder: next rung 1'), 200);
+      expect(find.text('Log Rung 1'), findsOneWidget);
+
+      await tester.tap(find.text('Log Rung 1'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dips ladder: next rung 2'), findsOneWidget);
+      expect(trainingState.methodAccessoryTotal(DailyMethod.ladder, 'Dips'), 1);
+    });
+
     testWidgets('WorkoutPageTotalWork logs sets towards target volume',
         (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
