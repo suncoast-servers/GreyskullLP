@@ -27,7 +27,7 @@ void main() {
     expect(find.text('Calisthenics Accessories'), findsOneWidget);
     // Defaults for the three methods are listed here, not on the workout pages.
     expect(find.text('Dips'), findsWidgets);
-    expect(find.text('Inverted Rows'), findsOneWidget);
+    expect(find.text('Inverted Rows'), findsWidgets);
     expect(find.text('Planks'), findsWidgets);
   });
 }

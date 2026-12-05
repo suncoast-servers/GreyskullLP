@@ -41,10 +41,21 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
       ? 5
       : 1;
 
-  int _accessoryValue(String name) =>
-      _accessoryValues[name] ?? TrainingState.defaultAccessoryValue(name);
+  int _accessoryValue(String name) => _accessoryValues[name] ?? 0;
 
-  void _logAccessories() {
+  void _logAccessoryRung(String name) {
+    final rung = trainingState.nextLadderAccessoryRung(name);
+    trainingState.logLadderAccessory(
+      name,
+      value: rung,
+      unit: TrainingState.measurementForAccessory(name),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Logged $name rung $rung.')),
+    );
+  }
+
+  int _flushTouchedAccessories() {
     var logged = 0;
     for (final name in _touchedAccessories) {
       final value = _accessoryValue(name);
@@ -57,6 +68,12 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
       logged++;
     }
     _touchedAccessories.clear();
+    if (logged > 0) setState(() => _accessoryValues.clear());
+    return logged;
+  }
+
+  void _logAccessories() {
+    final logged = _flushTouchedAccessories();
     if (logged == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -64,14 +81,14 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
       );
       return;
     }
-    setState(() => _accessoryValues.clear());
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Accessory set logged.')),
     );
   }
 
   void _completeRung() {
-    trainingState.recordLadderRung();
+    trainingState.recordLadderRung(
+        exercise: trainingState.activeLadderExercise);
     unawaited(CalisthenicsReminderService.noteSetLogged());
   }
 
@@ -124,7 +141,16 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
     final usedNegatives = trainingState.activeLadderUsedNegatives;
     final totalReps = trainingState.activeLadderTotalReps;
     final peak = trainingState.activeLadderPeakRung;
+    final repsByExercise = trainingState.activeLadderRepsByExercise;
 
+    final allLadderExercises = List<List<String>>.from(
+        trainingState.activeCompletedLadderRungExercises);
+    if (trainingState.activeCurrentLadderRungs.isNotEmpty) {
+      allLadderExercises.add(
+          List<String>.from(trainingState.activeCurrentLadderRungExercises));
+    }
+
+    _flushTouchedAccessories();
     final accessorySummaries = trainingState.todayLadderAccessories
         .map((log) => '${log.name} (${log.formattedValue})')
         .toList();
@@ -132,21 +158,26 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
         ? 'None configured'
         : accessorySummaries.join(', ');
 
-    final ladderBreakdown = allLadders
-        .asMap()
-        .entries
-        .map((e) =>
-            'Ladder ${e.key + 1}: ${e.value.join("-")} (${e.value.fold<int>(0, (s, r) => s + r)} reps)')
-        .join('\n');
+    final ladderBreakdown = allLadders.asMap().entries.map((e) {
+      final exercises = e.key < allLadderExercises.length
+          ? allLadderExercises[e.key]
+          : const <String>[];
+      final rungs = e.value
+          .asMap()
+          .entries
+          .map((r) =>
+              '${r.key + 1}. ${r.key < exercises.length ? exercises[r.key] : exercise} x ${r.value}')
+          .join(', ');
+      return 'Ladder ${e.key + 1}: $rungs (${e.value.fold<int>(0, (s, r) => s + r)} reps)';
+    }).join('\n');
 
     unawaited(CalisthenicsReminderService.cancel());
 
-    final isPushUp = exercise == 'Push-ups';
-    final pushUps = isPushUp ? totalReps : 0;
-    final chinUps = isPushUp ? 0 : totalReps;
+    final pushUps = repsByExercise['Push-ups'] ?? 0;
+    final chinUps = repsByExercise['Chin-ups'] ?? 0;
 
     final details =
-        'Exercise: $exercise${usedNegatives ? ' (negatives used)' : ''}\n'
+        'Exercise: ${repsByExercise.isEmpty ? exercise : repsByExercise.keys.join(' + ')}${usedNegatives ? ' (negatives used)' : ''}\n'
         'Total Reps: $totalReps\n'
         'Ladders completed: ${allLadders.length}\n'
         'Peak Rung: $peak\n'
@@ -167,6 +198,8 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
         'peakRung': peak,
         'laddersCount': allLadders.length,
         'ladders': allLadders,
+        'rungExercises': allLadderExercises,
+        'repsByExercise': repsByExercise,
         'accessories': accessorySummaries,
       },
     );
@@ -231,7 +264,10 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
         final totalReps = trainingState.activeLadderTotalReps;
         final peakRung = trainingState.activeLadderPeakRung;
         final completedLadders = trainingState.activeCompletedLadders;
+        final completedExercises =
+            trainingState.activeCompletedLadderRungExercises;
         final currentRungs = trainingState.activeCurrentLadderRungs;
+        final currentExercises = trainingState.activeCurrentLadderRungExercises;
         final selectedExercise = trainingState.activeLadderExercise;
         final usedNegatives = trainingState.activeLadderUsedNegatives;
 
@@ -349,7 +385,7 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                     Text(
                       currentRungs.isEmpty
                           ? 'Starting fresh ladder. First rung is 1 rep.'
-                          : 'Rungs completed: ${currentRungs.join(" → ")} (${currentRungs.fold<int>(0, (s, r) => s + r)} reps)',
+                          : 'Rungs completed: ${currentRungs.asMap().entries.map((e) => '${e.value} ${e.key < currentExercises.length ? currentExercises[e.key] : selectedExercise}').join(" → ")} (${currentRungs.fold<int>(0, (s, r) => s + r)} reps)',
                       style: const TextStyle(fontSize: 15),
                     ),
                     const SizedBox(height: 16),
@@ -405,6 +441,15 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                 final idx = entry.key;
                 final rungs = entry.value;
                 final reps = rungs.fold<int>(0, (s, r) => s + r);
+                final exercises = idx < completedExercises.length
+                    ? completedExercises[idx]
+                    : const <String>[];
+                final rungLabels = rungs
+                    .asMap()
+                    .entries
+                    .map((r) =>
+                        '${r.value} ${r.key < exercises.length ? exercises[r.key] : selectedExercise}')
+                    .toList();
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -413,7 +458,7 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                       backgroundColor: AppTheme.subtleFill(context),
                       child: Text('#${idx + 1}'),
                     ),
-                    title: Text('Rungs: ${rungs.join(" - ")}'),
+                    title: Text('Rungs: ${rungLabels.join(" - ")}'),
                     subtitle: Text('Volume: $reps reps (Peak: ${rungs.last})'),
                     trailing: IconButton(
                       icon: Icon(Icons.delete_outline,
@@ -463,16 +508,40 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                             target: TrainingState.defaultAccessoryValue(name),
                             unit: _unitFor(name),
                           )),
-                      ...accessories.map((name) => MethodLiftCounterRow(
-                            label: name,
-                            value: _accessoryValue(name),
-                            unit: _unitFor(name),
-                            step: _stepFor(name),
-                            onChanged: (next) => setState(() {
-                              _accessoryValues[name] = next;
-                              _touchedAccessories.add(name);
-                            }),
-                          )),
+                      ...accessories.map((name) {
+                        if (trainingState.isLadderStyleAccessory(name)) {
+                          final nextRung =
+                              trainingState.nextLadderAccessoryRung(name);
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '$name ladder: next rung $nextRung',
+                                    style: const TextStyle(fontSize: 14),
+                                  ),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: () => _logAccessoryRung(name),
+                                  icon: const Icon(Icons.add, size: 16),
+                                  label: Text('Log Rung $nextRung'),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        return MethodLiftCounterRow(
+                          label: name,
+                          value: _accessoryValue(name),
+                          unit: _unitFor(name),
+                          step: _stepFor(name),
+                          onChanged: (next) => setState(() {
+                            _accessoryValues[name] = next;
+                            _touchedAccessories.add(name);
+                          }),
+                        );
+                      }),
                       const SizedBox(height: 4),
                       SizedBox(
                         width: double.infinity,

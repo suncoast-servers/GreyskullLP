@@ -522,7 +522,12 @@ class TrainingState extends ChangeNotifier {
   bool _activeLadderUsedNegatives = false;
   final List<List<int>> _activeCompletedLadders = [];
   final List<int> _activeCurrentLadderRungs = [];
+  // Exercise performed for each rung, parallel to the reps lists above.
+  final List<List<String>> _activeCompletedLadderRungExercises = [];
+  final List<String> _activeCurrentLadderRungExercises = [];
   final List<CalisthenicsAccessoryLog> _todayLadderAccessories = [];
+  // Ladder accessories performed as ascending rungs instead of straight sets.
+  final Set<String> _ladderStyleAccessories = <String>{};
 
   // In-progress Total Work Method state (persisted across tab/method switching)
   String _activeTotalWorkExercise = 'Push-ups';
@@ -1262,6 +1267,23 @@ class TrainingState extends ChangeNotifier {
   String get todayLadderAccessorySummary =>
       _accessorySummary(_todayLadderAccessories);
 
+  Set<String> get ladderStyleAccessories =>
+      Set<String>.unmodifiable(_ladderStyleAccessories);
+
+  bool isLadderStyleAccessory(String name) =>
+      _ladderStyleAccessories.contains(name);
+
+  /// [count] is the number of rungs already logged today for [name].
+  int nextLadderAccessoryRung(String name) =>
+      _todayLadderAccessories.where((log) => log.name == name).length + 1;
+
+  void setAccessoryLadderStyle(String name, bool asLadder) {
+    final changed = asLadder
+        ? _ladderStyleAccessories.add(name)
+        : _ladderStyleAccessories.remove(name);
+    if (changed) _notifyAndPersist();
+  }
+
   List<CalisthenicsAccessoryLog> get todayTotalWorkAccessories =>
       List<CalisthenicsAccessoryLog>.unmodifiable(_todayTotalWorkAccessories);
 
@@ -1303,6 +1325,35 @@ class TrainingState extends ChangeNotifier {
       _activeCompletedLadders.map((l) => List<int>.unmodifiable(l)));
   List<int> get activeCurrentLadderRungs =>
       List.unmodifiable(_activeCurrentLadderRungs);
+  List<List<String>> get activeCompletedLadderRungExercises =>
+      List.unmodifiable(_activeCompletedLadderRungExercises
+          .map((l) => List<String>.unmodifiable(l)));
+  List<String> get activeCurrentLadderRungExercises =>
+      List.unmodifiable(_activeCurrentLadderRungExercises);
+
+  /// Cumulative reps for each exercise across today's ladder session.
+  Map<String, int> get activeLadderRepsByExercise {
+    final totals = <String, int>{};
+    for (var i = 0; i < _activeCompletedLadders.length; i++) {
+      final reps = _activeCompletedLadders[i];
+      final exercises = i < _activeCompletedLadderRungExercises.length
+          ? _activeCompletedLadderRungExercises[i]
+          : const <String>[];
+      for (var r = 0; r < reps.length; r++) {
+        final exercise =
+            r < exercises.length ? exercises[r] : _activeLadderExercise;
+        totals[exercise] = (totals[exercise] ?? 0) + reps[r];
+      }
+    }
+    for (var r = 0; r < _activeCurrentLadderRungs.length; r++) {
+      final exercise = r < _activeCurrentLadderRungExercises.length
+          ? _activeCurrentLadderRungExercises[r]
+          : _activeLadderExercise;
+      totals[exercise] = (totals[exercise] ?? 0) + _activeCurrentLadderRungs[r];
+    }
+    return totals;
+  }
+
   int get activeLadderNextRung => _activeCurrentLadderRungs.isEmpty
       ? 1
       : _activeCurrentLadderRungs.last + 1;
@@ -1529,8 +1580,11 @@ class TrainingState extends ChangeNotifier {
       'activeLadderUsedNegatives': _activeLadderUsedNegatives,
       'activeCompletedLadders': _activeCompletedLadders,
       'activeCurrentLadderRungs': _activeCurrentLadderRungs,
+      'activeCompletedLadderRungExercises': _activeCompletedLadderRungExercises,
+      'activeCurrentLadderRungExercises': _activeCurrentLadderRungExercises,
       'todayLadderAccessories':
           _todayLadderAccessories.map((log) => log.toJsonMap()).toList(),
+      'ladderStyleAccessories': _ladderStyleAccessories.toList(),
       // Total Work in-progress state
       'activeTotalWorkExercise': _activeTotalWorkExercise,
       'activeTotalWorkUsedNegatives': _activeTotalWorkUsedNegatives,
@@ -1725,6 +1779,54 @@ class TrainingState extends ChangeNotifier {
         (map['activeCurrentLadderRungs'] as List<dynamic>? ?? <dynamic>[])
             .whereType<int>(),
       );
+    _activeCompletedLadderRungExercises
+      ..clear()
+      ..addAll(
+        (map['activeCompletedLadderRungExercises'] as List<dynamic>? ??
+                <dynamic>[])
+            .whereType<List<dynamic>>()
+            .map((sub) => sub.whereType<String>().toList()),
+      );
+    _activeCurrentLadderRungExercises
+      ..clear()
+      ..addAll(
+        (map['activeCurrentLadderRungExercises'] as List<dynamic>? ??
+                <dynamic>[])
+            .whereType<String>(),
+      );
+    // Older saves had no per-rung movement: attribute them to the selected one.
+    while (_activeCompletedLadderRungExercises.length <
+        _activeCompletedLadders.length) {
+      _activeCompletedLadderRungExercises.add(List<String>.filled(
+        _activeCompletedLadders[_activeCompletedLadderRungExercises.length]
+            .length,
+        _activeLadderExercise,
+      ));
+    }
+    if (_activeCompletedLadderRungExercises.length >
+        _activeCompletedLadders.length) {
+      _activeCompletedLadderRungExercises.length =
+          _activeCompletedLadders.length;
+    }
+    for (var i = 0; i < _activeCompletedLadders.length; i++) {
+      final reps = _activeCompletedLadders[i];
+      final exercises = _activeCompletedLadderRungExercises[i];
+      while (exercises.length < reps.length) {
+        exercises.add(_activeLadderExercise);
+      }
+      if (exercises.length > reps.length) {
+        exercises.length = reps.length;
+      }
+    }
+    while (_activeCurrentLadderRungExercises.length <
+        _activeCurrentLadderRungs.length) {
+      _activeCurrentLadderRungExercises.add(_activeLadderExercise);
+    }
+    if (_activeCurrentLadderRungExercises.length >
+        _activeCurrentLadderRungs.length) {
+      _activeCurrentLadderRungExercises.length =
+          _activeCurrentLadderRungs.length;
+    }
     _todayLadderAccessories
       ..clear()
       ..addAll(
@@ -1733,6 +1835,12 @@ class TrainingState extends ChangeNotifier {
             .map((item) =>
                 item.map((key, value) => MapEntry(key.toString(), value)))
             .map(CalisthenicsAccessoryLog.fromJsonMap),
+      );
+    _ladderStyleAccessories
+      ..clear()
+      ..addAll(
+        (map['ladderStyleAccessories'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<String>(),
       );
 
     // Restore Total Work in-progress state
@@ -2599,14 +2707,18 @@ class TrainingState extends ChangeNotifier {
     }
   }
 
-  void recordLadderRung() {
+  void recordLadderRung({String? exercise}) {
     _activeCurrentLadderRungs.add(activeLadderNextRung);
+    _activeCurrentLadderRungExercises.add(exercise ?? _activeLadderExercise);
     _notifyAndPersist();
   }
 
   void undoLadderRung() {
     if (_activeCurrentLadderRungs.isNotEmpty) {
       _activeCurrentLadderRungs.removeLast();
+      if (_activeCurrentLadderRungExercises.isNotEmpty) {
+        _activeCurrentLadderRungExercises.removeLast();
+      }
       _notifyAndPersist();
     }
   }
@@ -2614,7 +2726,10 @@ class TrainingState extends ChangeNotifier {
   void finishCurrentLadder() {
     if (_activeCurrentLadderRungs.isNotEmpty) {
       _activeCompletedLadders.add(List<int>.from(_activeCurrentLadderRungs));
+      _activeCompletedLadderRungExercises
+          .add(List<String>.from(_activeCurrentLadderRungExercises));
       _activeCurrentLadderRungs.clear();
+      _activeCurrentLadderRungExercises.clear();
       _notifyAndPersist();
     }
   }
@@ -2622,6 +2737,9 @@ class TrainingState extends ChangeNotifier {
   void removeCompletedLadder(int index) {
     if (index >= 0 && index < _activeCompletedLadders.length) {
       _activeCompletedLadders.removeAt(index);
+      if (index < _activeCompletedLadderRungExercises.length) {
+        _activeCompletedLadderRungExercises.removeAt(index);
+      }
       _notifyAndPersist();
     }
   }
@@ -2629,6 +2747,8 @@ class TrainingState extends ChangeNotifier {
   void resetActiveLadderSession() {
     _activeCompletedLadders.clear();
     _activeCurrentLadderRungs.clear();
+    _activeCompletedLadderRungExercises.clear();
+    _activeCurrentLadderRungExercises.clear();
     _todayLadderAccessories.clear();
     _notifyAndPersist();
   }

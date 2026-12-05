@@ -42,10 +42,9 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
       ? 5
       : 1;
 
-  int _accessoryValue(String name) =>
-      _accessoryValues[name] ?? TrainingState.defaultAccessoryValue(name);
+  int _accessoryValue(String name) => _accessoryValues[name] ?? 0;
 
-  void _logAccessories() {
+  int _flushTouchedAccessories() {
     var logged = 0;
     for (final name in _touchedAccessories) {
       final value = _accessoryValue(name);
@@ -58,6 +57,12 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
       logged++;
     }
     _touchedAccessories.clear();
+    if (logged > 0) setState(() => _accessoryValues.clear());
+    return logged;
+  }
+
+  void _logAccessories() {
+    final logged = _flushTouchedAccessories();
     if (logged == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -65,7 +70,6 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
       );
       return;
     }
-    setState(() => _accessoryValues.clear());
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Accessory set logged.')),
     );
@@ -112,6 +116,7 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
     final model = trainingState.activeTotalWorkModel;
     final totalReps = trainingState.activeTotalWorkCompletedReps;
 
+    _flushTouchedAccessories();
     final accessorySummaries = trainingState.todayTotalWorkAccessories
         .map((log) => '${log.name} (${log.formattedValue})')
         .toList();

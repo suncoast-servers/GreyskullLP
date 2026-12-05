@@ -332,6 +332,7 @@ void main() {
 
       expect(find.textContaining('Completed Ladders'), findsOneWidget);
       expect(find.text('Total Reps'), findsOneWidget);
+      expect(find.text('Rungs: 1 Chin-ups'), findsOneWidget);
     });
 
     testWidgets('WorkoutPageTotalWork logs sets towards target volume',
@@ -554,6 +555,33 @@ void issueFixesTests() {
       state.resetActiveTotalWorkSession();
       expect(state.todayTotalWorkAccessories, isEmpty);
       expect(state.totalWorkAccessoryLogFor('Push-ups'), isNull);
+    });
+
+    test('each ladder rung keeps its exercise (#136)', () {
+      final state = TrainingState();
+      state.setLadderExercise('Chin-ups');
+      state.recordLadderRung();
+      state.setLadderExercise('Push-ups');
+      state.recordLadderRung();
+      state.recordLadderRung();
+      state.finishCurrentLadder();
+
+      expect(state.activeCompletedLadderRungExercises.single,
+          ['Chin-ups', 'Push-ups', 'Push-ups']);
+      expect(state.activeLadderRepsByExercise['Chin-ups'], 1);
+      expect(state.activeLadderRepsByExercise['Push-ups'], 5);
+    });
+
+    test('ladder accessory style can be sets or a ladder (#136)', () {
+      final state = TrainingState();
+      state.logLadderAccessory('Dips', value: 1);
+      state.logLadderAccessory('Dips', value: 2);
+      expect(state.nextLadderAccessoryRung('Dips'), 3);
+
+      state.setAccessoryLadderStyle('Dips', true);
+      expect(state.isLadderStyleAccessory('Dips'), isTrue);
+      state.setAccessoryLadderStyle('Dips', false);
+      expect(state.isLadderStyleAccessory('Dips'), isFalse);
     });
 
     test('ladder and total work accessory logs survive backup round-trip',

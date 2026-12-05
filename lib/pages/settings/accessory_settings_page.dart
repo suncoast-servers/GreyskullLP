@@ -78,6 +78,53 @@ class AccessorySettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
+              const SettingsSectionTitle(
+                'Ladder Accessory Style',
+                description:
+                    'Choose how each ladder accessory is performed. Straight sets use the same rep count each time. A ladder climbs 1, 2, 3 reps and so on.',
+              ),
+              GsCard(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Builder(builder: (context) {
+                  final ladderAccessories = trainingState
+                      .getCalisthenicsAccessories(DailyMethod.ladder);
+                  if (ladderAccessories.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        'Add a ladder accessory above to choose its style.',
+                        style: TextStyle(
+                          fontFamily: GsFont.body,
+                          fontSize: 11.5,
+                          color: tokens.muted,
+                        ),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: ladderAccessories.map((name) {
+                      final isTimed =
+                          TrainingState.measurementForAccessory(name) ==
+                              AccessoryMeasurement.seconds;
+                      return SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(name),
+                        subtitle: Text(isTimed
+                            ? 'Timed accessory: straight sets only'
+                            : trainingState.isLadderStyleAccessory(name)
+                                ? 'Ladder: 1, 2, 3 reps and up'
+                                : 'Straight sets'),
+                        value: trainingState.isLadderStyleAccessory(name),
+                        onChanged: isTimed
+                            ? null
+                            : (value) => trainingState.setAccessoryLadderStyle(
+                                name, value),
+                      );
+                    }).toList(),
+                  );
+                }),
+              ),
               const SizedBox(height: 10),
               GsCard(
                 color: tokens.surface2,
