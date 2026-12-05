@@ -1,0 +1,395 @@
+---
+title: GreyskullLP v1 - Open Issues Mirror
+description: Full snapshot of the open v1 issues, including acceptance criteria, tasks, file references and comments.
+date: 2026-12-06
+repo: suncoast-servers/GreyskullLP
+epic: 24
+issueCount: 11
+---
+
+# GreyskullLP v1 open issues
+
+Snapshot of every open issue in the v1 epic as of 2026-12-06. Bodies, checklists and comments are mirrored from GitHub so the whole workstream can be read in one place.
+
+Source: [Epic #24](https://github.com/suncoast-servers/GreyskullLP/issues/24) and the issues listed below.
+
+> Copy policy note: em dashes are rendered as hyphens in this document to satisfy the rule in [#133](#133).
+
+## At a glance
+
+| Issue | Type | Title | Labels |
+| --- | --- | --- | --- |
+| [#130](#130) | Ops | ops: get Johnny Pain clearance before testing accountability posts in the Greyskull forum | question |
+| [#131](#131) | Chore / UI copy | chore(ui): scan the entire app UI and remove coding jargon from user-facing text | enhancement |
+| [#132](#132) | Feature / Settings | feat(settings): Save button, unsaved-changes prompt, and save/discard animations on every settings page | enhancement |
+| [#133](#133) | Chore / Copy | chore(copy): no em dashes or internal notes in the public app; move them to the md docs | enhancement |
+| [#134](#134) | UX / Live workout | ux(live workout): clarify Working Weight / AMRAP fields; long-press a set to change weight | enhancement |
+| [#135](#135) | Feature / Calisthenics | feat(calisthenics): track negative chin-ups separately from regular chin-ups | enhancement |
+| [#136](#136) | Feature / Ladder | feat(ladder): log which exercise each rung was, add accessory logging, and support accessories as sets or ladders | enhancement |
+| [#137](#137) | Bug / Ladder | fix(ladder): accessory totals and progress bars wrong after logging, deleting a set, or Clear All | bug |
+| [#138](#138) | Bug / Total Work | fix(total work): no way to log accessories; totals and progress bars must match the frequency method | bug |
+| [#139](#139) | UX / Stats | ux(stats): spread out chart date labels (7d daily, 30d weekly, all monthly) | enhancement |
+| [#140](#140) | UX / Theme | ux(theme): replace hardcoded and success green with the active theme accent color | enhancement |
+
+Epic: [#24](#24). All 11 child issues and the epic are open and authored by @TheDevWhoSaysNi.
+
+<a id="24"></a>
+
+## Epic #24: Epic: GreyskullLP v1 - free open-source store release
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-11-10 | **Labels:** `epic` | **Milestone:** GreyskullLP v1
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/24)
+
+
+Track **Product spec:** [docs/PRODUCT_SPEC.md](https://github.com/suncoast-servers/GreyskullLP/blob/main/docs/PRODUCT_SPEC.md)
+
+### Child issues
+- #12 Apple App Store release readiness (Ryan owns account)
+- #13 Google Play release readiness + Ryan Play Console setup
+- #14 Greyskull LP barbell templates + accessories customization
+- #15 Calisthenics: Frequency, Ladder, and Total Work (book fidelity)
+- #16 Progress analytics: volume, charts, and method transitions
+- #17 Progressive UX: simple start path to advanced programming
+- #18 Theme system: Greyskull skins (black / white / gray, Skeletor motif)
+- #19 Greyskull Nation forum: WordPress plug-and-play integration
+- #20 Founder storefront: identify platform and in-app store experience
+- #21 Forum accountability posts (manual, on-complete, end-of-day)
+- #22 Social share after workout (multi-platform share sheet)
+- #23 Data architecture ADR: local-first vs optional Hetzner sync
+
+### Definition of done (epic)
+- [ ] Testable on Apple (TestFlight) and Google (internal testing) with Ryan-owned accounts
+- [ ] Book-faithful workouts + three calisthenics methods + useful charts
+- [ ] Forum/store plug-and-play; accountability/social opt-in
+- [ ] ADR for data; local-first default with strong backup story
+
+### Comments
+
+**@umerwaqas92** on 2026-11-10:
+
+##### Kickoff Verification & Status Update
+
+Hey @TheDevWhoSaysNi,
+
+Following the onboarding instructions on Epic #24:
+
+1. **Local Verification**:
+   - Verified the Flutter toolchain locally on macOS with iOS Simulator (**iPhone 17 Pro Max**) and Android build tooling.
+   - All quality gates pass locally and on remote GitHub Actions CI (`flutter pub get`, `dart format .`, `flutter analyze` with 0 issues, and all 12 tests passing).
+
+2. **Issue #15 (Calisthenics Methods - Frequency, Ladder, Total Work)**:
+   - Audited existing calisthenics screens against Johnny Pain's *3rd Edition* (pp. 62–74).
+   - Promoted in-progress session states (active ladder rungs, waves, and total work sets) into `TrainingState` with `SharedPreferences` persistence (schema v2) so sessions survive tab navigation and restarts.
+   - Added dedicated method-specific edit dialogs for Frequency, Ladder, and Total Work in `HistoryPage` updating `methodMetadata`.
+   - Aligned UX copy and metrics: 4 official movements, Daily vs. Weekly (Daily × 6) models, partner-paced rest, 5x5 benchmark, and removed the artificial stopwatch timer.
+   - Documented the 4 program ambiguities and submitted **PR #26** (Closes #15), which is CI-green and ready for your review.
+
+3. **Next Up**:
+   - Taking on the parallel docs-only task for **#12** (Apple App Store / TestFlight readiness checklist) and **#13** (Google Play setup checklist for you).
+
+---
+
+<a id="130"></a>
+
+## #130: ops: get Johnny Pain clearance before testing accountability posts in the Greyskull forum
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `question`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/130)
+
+**Area:** Ops
+
+**Owner task (Ryan), not for Umer.**
+
+Settings > Sharing & accountability produces forum accountability draft posts. Before we test or ship anything that posts to, or is pasted into, the Greyskull Nation forum, get clear permission from Johnny Pain.
+
+- [ ] Ask Johnny Pain for approval to test accountability posts in the forum
+- [ ] Record the answer (date, wording) in `docs/FORUM_INTEGRATION.md`
+- [ ] Confirm which forum thread/category we may use
+
+Note: the "REST API credentials pending founder setup" banner text was removed from the draft sheet (commit 1332eaa). Drafts are copy-and-paste only for now.
+
+---
+
+<a id="131"></a>
+
+## #131: chore(ui): scan the entire app UI and remove coding jargon from user-facing text
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/131)
+
+**Area:** Chore / UI copy
+
+From Ryan's owner review. Users are lifters, not developers.
+
+### Do
+Use Claude Code to scan **every screen, dialog, snackbar, tooltip, tutorial and empty state** for developer or internal wording (examples: "REST API", "credentials", "payload", "sync", "local-first", "state", "persisted", "flag", "toggle", issue numbers like "#107", "QA", "demo seed", "ADR"). Rewrite in plain English a gym user understands.
+
+### Rules
+- **Exception:** the Backup & data section. Its wording is approved as is.
+- Keep program terms from the 3rd edition book where users need them (AMRAP, rung), but explain in plain words where first shown.
+- Follow the no em dash rule (see the copy policy issue).
+
+### Where to look
+`lib/pages/**`, `lib/widgets/**`, `lib/services/*template*`, `lib/widgets/tutorial_overlay.dart`, notification text in `lib/services/workout_notification_service.dart`.
+
+### Done when
+A written list in the PR of every string changed, plus `flutter analyze` and `flutter test` green.
+
+---
+
+<a id="132"></a>
+
+## #132: feat(settings): Save button, unsaved-changes prompt, and save/discard animations on every settings page
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/132)
+
+**Area:** Feature / Settings
+
+From Ryan's owner review.
+
+### Behavior
+Anywhere settings can be changed there must be a clear **Save** button.
+- Tapping Save animates the button to a **checkmark** ("Saved").
+- If the user leaves the page with unsaved changes, show a dialog: **Save** or **Discard**.
+- Pressing **Save** plays a short checkmark animation. Pressing **Discard** plays a short **X** animation, then the page closes.
+- No dialog if nothing changed.
+
+### Implementation notes
+- Edit a local draft copy on each settings page; only write to `trainingState` on Save. Use `PopScope` to catch back/gesture.
+- Build one reusable widget (e.g. `SettingsSaveBar`) plus one reusable leave-guard, and use it on every settings sub-page (Appearance, Training, Nutrition, Accessories, Sharing, Timing & alerts, Help).
+- Use the existing theme accent color (no hardcoded green).
+- Respect reduce-motion.
+
+### Files
+`lib/pages/settings/*.dart`, `lib/pages/settings/settings_common.dart`, `lib/ui/gs_dialog.dart`
+
+### Tests
+Widget tests: change then back shows prompt; Save persists; Discard reverts; no change = no prompt.
+
+---
+
+<a id="133"></a>
+
+## #133: chore(copy): no em dashes or internal notes in the public app; move them to the md docs
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/133)
+
+**Area:** Chore / Copy
+
+From Ryan's owner review.
+
+### Problem
+The first tutorial said things like "The cards stay in plain language - no book jargon." That is an internal note, and em dashes (-) must not appear anywhere public.
+
+### Already done (commit 1332eaa)
+Em dashes removed from user-facing strings in `lib/` (tutorials, snackbars, achievements, demo scenario titles, placeholders).
+
+### Do
+1. Re-scan `lib/` (comments included) and `test/` and remove every remaining em dash. Use commas, semicolons, ellipses, periods or hyphens.
+2. Remove em dashes from `README.md` and all of `docs/` and store listing text.
+3. Internal guidance such as "no book jargon", "plain language only", and "no em dashes" must live in `AGENTS.md` / `docs/COLLABORATOR.md` as rules, never as app text. Check every tutorial step and dialog for meta-commentary like this.
+4. Add a test that fails if `lib/` contains the em dash character in a string literal.
+
+### Done when
+`grep -rn "-" lib README.md docs` returns nothing; analyze and tests pass.
+
+---
+
+<a id="134"></a>
+
+## #134: ux(live workout): clarify Working Weight / AMRAP fields; long-press a set to change weight
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/134)
+
+**Area:** UX / Live workout
+
+From Ryan's owner review. Ryan asked what the bottom fields are for.
+
+### What they do today
+In `workout_page_weight.dart` each lift card ends with two text fields:
+- **Working Weight (lbs)**: pre-filled from `nextSessionWeight`. It is the weight saved to history and used for volume and next-session progression.
+- **AMRAP Reps (5+)** (or **Reps**): the rep count typed in for the last set. It drives the "10+ reps adds +5 lb upper / +10 lb lower" progression.
+
+### Problem
+They sit at the bottom, away from the sets, and users do not know what they are. If someone changes weight mid-lift, they expect to change it on the set itself.
+
+### Do
+- Remove the two bottom text fields from the live workout card.
+- **Press and hold a set circle** to open a small popup with weight and reps for that set (the long-press already exists for reps; add weight to it).
+- Store weight per set so the history and progression logic still get a working weight (use the last/top set weight) and the AMRAP reps (use the AMRAP set's reps). Do not break `nextSessionWeight`, the AMRAP +5/+10 bump, or volume totals.
+- Update the live-workout tutorial text to mention press and hold.
+
+### Tests
+Long-press set, change weight, finish lift, log session: history shows the new weight; AMRAP 10+ still bumps next weight.
+
+---
+
+<a id="135"></a>
+
+## #135: feat(calisthenics): track negative chin-ups separately from regular chin-ups
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/135)
+
+**Area:** Feature / Calisthenics
+
+From Ryan's owner review.
+
+### Problem
+Settings currently has a single "Chin-ups / negatives" target. Someone may do a few regular chin-ups AND many negatives, and those must be tracked separately.
+
+### Do
+- In calisthenics settings, show **Chin-ups** as its own option. If the user plans to use negatives, add a completely separate **Negative chin-ups** option below it (own daily target, own count, own progress bar).
+- Frequency, ladder and total work methods all need separate logging and totals for regular vs negative chin-ups.
+- History, stats and exports show both separately. Migrate existing data: current `usedNegatives` sessions keep their counts as negatives.
+
+### Files
+`lib/models/training_state.dart` (`dailyChinUpTarget`, `usedNegatives`), `lib/pages/settings/training_settings_page.dart`, `workout_page_frequency.dart`, `workout_page_ladder.dart`, `workout_page_totalwork.dart`, `history_page.dart`, `stats_page.dart`
+
+### Tests
+Log 3 regular + 8 negatives: two separate totals, two bars, saved separately; old saved sessions still load.
+
+---
+
+<a id="136"></a>
+
+## #136: feat(ladder): log which exercise each rung was, add accessory logging, and support accessories as sets or ladders
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/136)
+
+**Area:** Feature / Ladder
+
+From Ryan's owner review. Related: #125.
+
+### Problems
+1. Completed rungs only show "rung done". They do not say whether it was **push-ups or chin-ups**.
+2. There is no way at the bottom of the ladder page to **log accessory sets**.
+3. Accessories on the ladder method need to work as either **simple sets** or **ladders**.
+
+### Do
+- Each logged rung records and displays its exercise (e.g. "Rung 3 · Push-ups · 3 reps"), in the live list, history and stats.
+- Add an accessory logging section at the bottom of the ladder page (same pattern as the frequency page).
+- Check `docs/reference/Greyskull_LP_3rd_edition.pdf` for how accessories are done with the ladder method. If the book is unclear, offer both: simple sets, or an accessory ladder, chosen per accessory in settings. Put the book page reference in the PR. Do not invent a variant.
+
+### Tests
+Log rungs with each exercise; list shows the exercise; accessory log adds to totals; history shows it.
+
+---
+
+<a id="137"></a>
+
+## #137: fix(ladder): accessory totals and progress bars wrong after logging, deleting a set, or Clear All
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `bug`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/137)
+
+**Area:** Bug / Ladder
+
+From Ryan's device review. Related: #124 (frequency) and #125 (accessory tally bleed); this is still reproducible on the ladder page.
+
+### Bug
+Push-ups and chin-ups calculate correctly. **Accessories do not.**
+- The first set logs correctly, but on later sets the accessory totals do not add.
+- Deleting a single set does not subtract its accessory reps.
+- Clear All resets push-ups and chin-ups but **not** accessories.
+
+### Expected
+Match the **frequency method**: accessory totals and progress bars are the sum of all logged sets today, update when a single set is deleted, and reset on Clear All.
+
+### Do
+Derive accessory totals from the logged set list (single source of truth) instead of keeping a separate running tally, then verify delete and clear paths. Check `trainingState` accessory log helpers (`frequencyAccessoryLogFor`, `clearTodayFrequencyAccessories`) for a ladder equivalent.
+
+### Tests
+Log 3 sets with different accessory reps: total is the sum. Delete the middle set: total drops by that set. Clear All: all accessories 0.
+
+---
+
+<a id="138"></a>
+
+## #138: fix(total work): no way to log accessories; totals and progress bars must match the frequency method
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `bug`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/138)
+
+**Area:** Bug / Total Work
+
+From Ryan's device review. Related: #126.
+
+### Bug
+On the total work method there is **no button to log accessories** at all.
+
+### Expected
+- Add accessory logging to the total work page, same as the frequency method.
+- Logging adds to the accessory totals and progress bars. Deleting a single set subtracts it. Clear All resets all accessories.
+- Totals are derived from the logged set list, not a separate counter.
+
+### Tests
+Log accessory sets, delete one, Clear All: totals and bars update correctly every time.
+
+---
+
+<a id="139"></a>
+
+## #139: ux(stats): spread out chart date labels (7d daily, 30d weekly, all monthly)
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/139)
+
+**Area:** UX / Stats
+
+From Ryan's owner review. Dates on the stats charts are crowded together. We only want simple, high-level progression.
+
+### Do
+- **7d**: label every day.
+- **30d**: one label per week (about 4 to 5 labels).
+- **All**: one label per month.
+- Short labels, no overlap at the narrowest phone width; skip labels instead of rotating them.
+
+### Files
+`lib/pages/stats_page.dart`
+
+### Tests
+Widget test with 7d, 30d and all-time ranges at 360 px width: label counts match the rules above.
+
+---
+
+<a id="140"></a>
+
+## #140: ux(theme): replace hardcoded and success green with the active theme accent color
+
+**State:** open | **Author:** @TheDevWhoSaysNi | **Opened:** 2026-12-05 | **Labels:** `enhancement`
+
+[Open on GitHub](https://github.com/suncoast-servers/GreyskullLP/issues/140)
+
+**Area:** UX / Theme
+
+From Ryan's owner review. Example: after unlocking all calisthenics methods, most show yellow (theme accent) but **Total Work shows green**.
+
+### Do
+- Find every green (`tokens.ok`, `Colors.green`, `AppTheme.positiveAccent`, any green hex) in `lib/` and replace with the active skin's accent color, so every skin looks consistent.
+- Keep red for errors and over-100% progress (added in commit 1332eaa).
+- If a "done" state needs a distinct cue, use a checkmark icon, not green.
+- Check all three skins.
+
+### Files
+`lib/themes/*`, `lib/pages/**`, `lib/widgets/**` (search `ok`, `Colors.green`, `positiveAccent`).
+
+### Done when
+No green anywhere in the UI under any skin, with screenshots in the PR.
+
+---

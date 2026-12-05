@@ -1,4 +1,4 @@
-# Greyskull Nation Forum — WordPress Integration & Architecture
+# Greyskull Nation Forum - WordPress Integration & Architecture
 
 **Owner / Product Authority:** [@TheDevWhoSaysNi](https://github.com/TheDevWhoSaysNi)  
 **Delivery Lead:** [@umerwaqas92](https://github.com/umerwaqas92)  

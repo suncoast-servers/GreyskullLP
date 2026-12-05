@@ -40,6 +40,19 @@ class _StatsPageState extends State<StatsPage> {
   _StatsRange _range = _StatsRange.week;
   _StatsCategory _category = _StatsCategory.overview;
 
+  /// Days of daily data behind the bar charts: 7d daily, 30d weekly
+  /// (5 weeks), 90d and All monthly.
+  int get _chartDays => _range == _StatsRange.week
+      ? 7
+      : _range == _StatsRange.month
+          ? 35
+          : _range == _StatsRange.quarter
+              ? 90
+              : 365;
+
+  List<_ChartDataPoint> _bucketChart(Map<DateTime, double> daily) =>
+      _bucketChartPoints(daily, _range.days);
+
   bool _isInRange(DateTime date) {
     if (_range == _StatsRange.all) return true;
     final cutoff = DateTime.now().subtract(Duration(days: _range.days));
@@ -163,6 +176,10 @@ class _StatsPageState extends State<StatsPage> {
           0,
           (sum, entry) => sum + (entry.chinUps ?? 0),
         );
+        final totalNegatives = dailyEntries.fold<int>(
+          0,
+          (sum, entry) => sum + (entry.negativeChinUps ?? 0),
+        );
         final totalProtein = dietEntries.fold<int>(
           0,
           (sum, entry) => sum + (entry.proteinGrams ?? 0),
@@ -248,6 +265,7 @@ class _StatsPageState extends State<StatsPage> {
                 totalVolume: totalVolume,
                 totalPushUps: totalPushUps,
                 totalChinUps: totalChinUps,
+                totalNegatives: totalNegatives,
                 streakDays: streakDays,
                 methodTransitions: methodTransitions,
               ),
@@ -281,6 +299,7 @@ class _StatsPageState extends State<StatsPage> {
     required double totalVolume,
     required int totalPushUps,
     required int totalChinUps,
+    required int totalNegatives,
     required int streakDays,
     required List<MethodTransitionMilestone> methodTransitions,
   }) {
@@ -294,12 +313,9 @@ class _StatsPageState extends State<StatsPage> {
     }
 
     // Prepare 7-day or 30-day volume data for the chart
-    final chartDays = math.min(_range.days, 14);
+    final chartDays = _chartDays;
     final volumeMap = trainingState.getDailyVolumeByDay(days: chartDays);
-    final volumeData = volumeMap.entries.map((e) {
-      final label = '${e.key.month}/${e.key.day}';
-      return _ChartDataPoint(label: label, value: e.value);
-    }).toList();
+    final volumeData = _bucketChart(volumeMap);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,8 +338,9 @@ class _StatsPageState extends State<StatsPage> {
             Expanded(
               child: _MetricKpiCard(
                 title: 'Calisthenics',
-                value: '${totalPushUps + totalChinUps} reps',
-                caption: '$totalPushUps push, $totalChinUps chins',
+                value: '${totalPushUps + totalChinUps + totalNegatives} reps',
+                caption:
+                    '$totalPushUps push, $totalChinUps chins, $totalNegatives negatives',
                 icon: Icons.accessibility_new,
                 color: Theme.of(context).colorScheme.secondary,
               ),
@@ -685,9 +702,8 @@ class _StatsPageState extends State<StatsPage> {
             SizedBox(
               height: 130,
               child: _TimeSeriesBarChart(
-                data: chartData,
-                barColor: Theme.of(context).colorScheme.secondary,
-              ),
+                  data: chartData,
+                  barColor: Theme.of(context).colorScheme.secondary),
             ),
           ],
         ),
@@ -710,12 +726,9 @@ class _StatsPageState extends State<StatsPage> {
 
     final avgVolume =
         weightEntries.isNotEmpty ? totalVolume / weightEntries.length : 0.0;
-    final chartDays = math.min(_range.days, 14);
+    final chartDays = _chartDays;
     final volumeMap = trainingState.getDailyVolumeByDay(days: chartDays);
-    final volumeData = volumeMap.entries.map((e) {
-      final label = '${e.key.month}/${e.key.day}';
-      return _ChartDataPoint(label: label, value: e.value);
-    }).toList();
+    final volumeData = _bucketChart(volumeMap);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -793,12 +806,10 @@ class _StatsPageState extends State<StatsPage> {
       );
     }
 
-    final chartDays = math.min(_range.days, 14);
+    final chartDays = _chartDays;
     final repMap = trainingState.getDailyCalisthenicsByDay(days: chartDays);
-    final repData = repMap.entries.map((e) {
-      final label = '${e.key.month}/${e.key.day}';
-      return _ChartDataPoint(label: label, value: e.value.toDouble());
-    }).toList();
+    final repData =
+        _bucketChart(repMap.map((k, v) => MapEntry(k, v.toDouble())));
 
     // Method breakdown
     int freqReps = 0;
@@ -836,7 +847,8 @@ class _StatsPageState extends State<StatsPage> {
               child: _MetricKpiCard(
                 title: 'Total Chin-ups',
                 value: '$totalChinUps',
-                caption: 'Upper body pulling volume',
+                caption:
+                    'Negatives: ${dailyEntries.fold<int>(0, (s, e) => s + (e.negativeChinUps ?? 0))} (tracked separately)',
                 icon: Icons.vertical_align_top,
                 color: Theme.of(context).colorScheme.secondary,
               ),
@@ -1303,6 +1315,50 @@ class _StatsPageState extends State<StatsPage> {
   }
 }
 
+/// One bar and one short label per day (7d), week (30d) or month (90d/All).
+List<_ChartDataPoint> _bucketChartPoints(
+    Map<DateTime, double> daily, int rangeDays) {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' //
+  ];
+  final days = daily.entries.toList();
+  if (rangeDays == 7) {
+    return days
+        .map((e) => _ChartDataPoint(
+            label: '${e.key.month}/${e.key.day}', value: e.value))
+        .toList();
+  }
+  final out = <_ChartDataPoint>[];
+  if (rangeDays == 30) {
+    for (var i = 0; i < days.length; i += 7) {
+      final chunk = days.skip(i).take(7);
+      final start = chunk.first.key;
+      out.add(_ChartDataPoint(
+          label: '${start.month}/${start.day}',
+          value: chunk.fold<double>(0, (a, e) => a + e.value)));
+    }
+    return out;
+  }
+  int? lastMonth;
+  for (final e in days) {
+    if (e.key.month != lastMonth) {
+      lastMonth = e.key.month;
+      out.add(_ChartDataPoint(label: months[e.key.month - 1], value: 0));
+    }
+    out.last =
+        _ChartDataPoint(label: out.last.label, value: out.last.value + e.value);
+  }
+  // Keep 12 distinct month names: drop the oldest partial month.
+  if (out.length > 12) out.removeAt(0);
+  return out;
+}
+
+/// X-axis labels the stats bar charts show for [rangeDays] (7, 30, 90, 3650).
+@visibleForTesting
+List<String> statsChartLabels(Map<DateTime, double> daily, int rangeDays) =>
+    _bucketChartPoints(daily, rangeDays).map((p) => p.label).toList();
+
 // --- DATA POINT & HIGH-PERFORMANCE CUSTOM PAINTER ---
 class _TrendPoint {
   const _TrendPoint({required this.date, required this.value});
@@ -1319,7 +1375,10 @@ class _ChartDataPoint {
 }
 
 class _TimeSeriesBarChart extends StatelessWidget {
-  const _TimeSeriesBarChart({required this.data, required this.barColor});
+  const _TimeSeriesBarChart({
+    required this.data,
+    required this.barColor,
+  });
 
   final List<_ChartDataPoint> data;
   final Color barColor;

@@ -56,6 +56,9 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
   // Per-set rep overrides from press-and-hold (#80): lift -> set index -> reps.
   final Map<String, Map<int, int>> _repOverrides = {};
 
+  // Per-set weight overrides from press-and-hold (#134): lift -> set -> lbs.
+  final Map<String, Map<int, double>> _weightOverrides = {};
+
   // AMRAP stopwatch (#75)
   final Map<String, int> _amrapSeconds = {};
   String? _amrapRunningLift;
@@ -68,7 +71,6 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
   Timer? _sessionTicker;
   final Set<String> _completedAccessories = {};
   final Map<String, TextEditingController> _weightControllers = {};
-  final Map<String, TextEditingController> _repsControllers = {};
   final TextEditingController _notesController = TextEditingController();
 
   @override
@@ -77,9 +79,6 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
     _amrapTicker?.cancel();
     _notesController.dispose();
     for (final controller in _weightControllers.values) {
-      controller.dispose();
-    }
-    for (final controller in _repsControllers.values) {
       controller.dispose();
     }
     super.dispose();
@@ -112,17 +111,24 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
     });
   }
 
-  TextEditingController _getRepsController(String liftName) {
-    return _repsControllers.putIfAbsent(
-        liftName, () => TextEditingController());
-  }
+  double _setWeight(TemplateLift lift, int index) =>
+      _weightOverrides[lift.name]?[index] ??
+      _fieldDouble(_getWeightController(lift.name));
+
+  int _setReps(TemplateLift lift, int index) =>
+      _repOverrides[lift.name]?[index] ?? lift.defaultReps;
+
+  /// Working weight saved to history/progression: the last set's weight.
+  double _workingWeight(TemplateLift lift) => _setWeight(lift, lift.sets - 1);
+
+  /// AMRAP reps (last set) used for the +5/+10 progression bump.
+  int _lastSetReps(TemplateLift lift) => _setReps(lift, lift.sets - 1);
 
   double _fieldDouble(TextEditingController controller) {
     return double.tryParse(controller.text.trim()) ?? 0;
   }
 
-  String _weightLabel(TextEditingController controller) {
-    final value = _fieldDouble(controller);
+  String _weightLabel(double value) {
     if (value <= 0) {
       return '-';
     }
@@ -135,9 +141,9 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
   double _calculateTotalVolume(List<TemplateLift> coreLifts) {
     double total = 0;
     for (final lift in coreLifts) {
-      final weight = _fieldDouble(_getWeightController(lift.name));
-      final reps = _fieldDouble(_getRepsController(lift.name));
-      total += weight * reps * lift.sets;
+      for (var i = 0; i < lift.sets; i++) {
+        total += _setWeight(lift, i) * _setReps(lift, i);
+      }
     }
     return total;
   }
@@ -323,8 +329,8 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
     final bumpedLifts = <String>[];
     for (final lift in coreLifts) {
       final isDone = _completedCoreLifts.contains(lift.name);
-      final weight = _fieldDouble(_getWeightController(lift.name));
-      final reps = _fieldDouble(_getRepsController(lift.name));
+      final weight = _workingWeight(lift);
+      final reps = _lastSetReps(lift);
       final status = isDone ? 'Done' : 'Not marked';
       final amrapSeconds = _amrapSeconds[lift.name];
       final amrapNote = amrapSeconds == null ? '' : ', AMRAP ${amrapSeconds}s';
@@ -387,14 +393,14 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
       _completedCoreLifts.clear();
       _completedSetsByLift.clear();
       _repOverrides.clear();
+      _weightOverrides.clear();
       _completedAccessories.clear();
       _notesController.clear();
+      // Recreated from the new nextSessionWeight on next access.
       for (final controller in _weightControllers.values) {
-        controller.clear();
+        controller.dispose();
       }
-      for (final controller in _repsControllers.values) {
-        controller.clear();
-      }
+      _weightControllers.clear();
     });
 
     if (!mounted) {
@@ -484,53 +490,81 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
   Future<void> _promptRepOverride(
       TemplateLift lift, int setIndex, int totalSets,
       {bool completeAfterSave = false}) async {
-    final current = _repOverrides[lift.name]?[setIndex] ?? lift.defaultReps;
-    var value = current;
-    final result = await showDialog<int>(
+    var reps = _setReps(lift, setIndex);
+    final startWeight = _setWeight(lift, setIndex);
+    final weightCtrl = TextEditingController(
+      text: startWeight <= 0
+          ? ''
+          : (startWeight.truncateToDouble() == startWeight
+              ? startWeight.toStringAsFixed(0)
+              : startWeight.toStringAsFixed(1)),
+    );
+    final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => GsAlertDialog(
-          title: Text('${lift.name} set ${setIndex + 1} reps'),
-          content: Row(
+          title: Text('${lift.name} set ${setIndex + 1}'),
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                onPressed: () =>
-                    setLocal(() => value = (value - 1).clamp(1, 30)),
-                icon: const Icon(Icons.remove_circle_outline),
-              ),
-              Expanded(
-                child: Text(
-                  '$value',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 26, fontWeight: FontWeight.bold),
+              TextField(
+                key: const ValueKey('set-weight-field'),
+                controller: weightCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'Weight (lbs)',
+                  border: OutlineInputBorder(),
+                  isDense: true,
                 ),
               ),
-              IconButton(
-                onPressed: () =>
-                    setLocal(() => value = (value + 1).clamp(1, 30)),
-                icon: const Icon(Icons.add_circle_outline),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () =>
+                        setLocal(() => reps = (reps - 1).clamp(1, 30)),
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '$reps reps',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () =>
+                        setLocal(() => reps = (reps + 1).clamp(1, 30)),
+                    icon: const Icon(Icons.add_circle_outline),
+                  ),
+                ],
               ),
             ],
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
+              onPressed: () => Navigator.of(ctx).pop(false),
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: () => Navigator.of(ctx).pop(value),
+              onPressed: () => Navigator.of(ctx).pop(true),
               child: const Text('Save'),
             ),
           ],
         ),
       ),
     );
-    if (result != null) {
+    final newWeight = double.tryParse(weightCtrl.text.trim());
+    if (result == true) {
       setState(() {
         _repOverrides.putIfAbsent(lift.name, () => <int, int>{})[setIndex] =
-            result;
+            reps;
+        if (newWeight != null && newWeight > 0) {
+          _weightOverrides.putIfAbsent(
+              lift.name, () => <int, double>{})[setIndex] = newWeight;
+        }
       });
       if (completeAfterSave && !_setsForLift(lift.name).contains(setIndex)) {
         _toggleSet(lift.name, setIndex, totalSets);
@@ -1023,8 +1057,6 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
                   const SizedBox(height: 8),
                   ...coreLifts.map((lift) {
                     final isCompleted = _completedCoreLifts.contains(lift.name);
-                    final weightCtrl = _getWeightController(lift.name);
-                    final repsCtrl = _getRepsController(lift.name);
                     final totalSets = lift.sets <= 0 ? 3 : lift.sets;
                     final doneSets = _setsForLift(lift.name);
                     final currentLift = coreLifts
@@ -1135,13 +1167,13 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
                               final isAmrapSet =
                                   lift.isAmrap && index == totalSets - 1;
                               final isDone = doneSets.contains(index);
-                              final reps = _repOverrides[lift.name]?[index] ??
-                                  lift.defaultReps;
+                              final reps = _setReps(lift, index);
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 6),
                                 child: GsSetRow(
                                   key: ValueKey('set-tap-${lift.name}-$index'),
-                                  weightLabel: _weightLabel(weightCtrl),
+                                  weightLabel:
+                                      _weightLabel(_setWeight(lift, index)),
                                   repsLabel: '$reps',
                                   isDone: isDone,
                                   isAmrap: isAmrapSet,
@@ -1213,42 +1245,6 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
                                   ),
                                 ),
                               ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: TextField(
-                                    controller: weightCtrl,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                            decimal: true),
-                                    decoration: const InputDecoration(
-                                      labelText: 'Working Weight (lbs)',
-                                      border: OutlineInputBorder(),
-                                      isDense: true,
-                                    ),
-                                    onChanged: (_) => setState(() {}),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: TextField(
-                                    controller: repsCtrl,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                            decimal: true),
-                                    decoration: InputDecoration(
-                                      labelText: lift.isAmrap
-                                          ? 'AMRAP Reps (5+)'
-                                          : 'Reps',
-                                      border: const OutlineInputBorder(),
-                                      isDense: true,
-                                    ),
-                                    onChanged: (_) => setState(() {}),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ],
                         ),
                       ),

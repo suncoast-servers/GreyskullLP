@@ -216,27 +216,39 @@ class FrequencySet {
   FrequencySet({
     required this.pushUps,
     required this.chinUps,
-    required this.usedNegatives,
+    this.negativeChinUps = 0,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
 
   final int pushUps;
   final int chinUps;
-  final bool usedNegatives;
+
+  /// Negative chin-ups are tracked separately from regular chin-ups (#135).
+  final int negativeChinUps;
   final DateTime timestamp;
+
+  bool get usedNegatives => negativeChinUps > 0;
 
   Map<String, dynamic> toJsonMap() => {
         'pushUps': pushUps,
         'chinUps': chinUps,
-        'usedNegatives': usedNegatives,
+        'negativeChinUps': negativeChinUps,
         'timestamp': timestamp.toIso8601String(),
       };
 
   factory FrequencySet.fromJsonMap(Map<String, dynamic> map) {
+    var chinUps = map['chinUps'] as int? ?? 0;
+    var negatives = map['negativeChinUps'] as int? ?? 0;
+    // Old saves: a set flagged usedNegatives keeps its count as negatives.
+    if (!map.containsKey('negativeChinUps') &&
+        (map['usedNegatives'] as bool? ?? false)) {
+      negatives = chinUps;
+      chinUps = 0;
+    }
     return FrequencySet(
       pushUps: map['pushUps'] as int? ?? 0,
-      chinUps: map['chinUps'] as int? ?? 0,
-      usedNegatives: map['usedNegatives'] as bool? ?? false,
+      chinUps: chinUps,
+      negativeChinUps: negatives,
       timestamp: DateTime.tryParse(map['timestamp'] as String? ?? '') ??
           DateTime.now(),
     );
@@ -318,6 +330,7 @@ class HistoryEntry {
     this.method,
     this.pushUps,
     this.chinUps,
+    this.negativeChinUps,
     this.weightVolume,
     this.proteinGrams,
     this.calories,
@@ -333,6 +346,7 @@ class HistoryEntry {
   final DailyMethod? method;
   final int? pushUps;
   final int? chinUps;
+  final int? negativeChinUps;
   final double? weightVolume;
   final int? proteinGrams;
   final int? calories;
@@ -344,6 +358,7 @@ class HistoryEntry {
     DailyMethod? method,
     int? pushUps,
     int? chinUps,
+    int? negativeChinUps,
     double? weightVolume,
     int? proteinGrams,
     int? calories,
@@ -358,6 +373,7 @@ class HistoryEntry {
       method: method ?? this.method,
       pushUps: pushUps ?? this.pushUps,
       chinUps: chinUps ?? this.chinUps,
+      negativeChinUps: negativeChinUps ?? this.negativeChinUps,
       weightVolume: weightVolume ?? this.weightVolume,
       proteinGrams: proteinGrams ?? this.proteinGrams,
       calories: calories ?? this.calories,
@@ -375,6 +391,7 @@ class HistoryEntry {
       'method': method?.name,
       'pushUps': pushUps,
       'chinUps': chinUps,
+      'negativeChinUps': negativeChinUps,
       'weightVolume': weightVolume,
       'proteinGrams': proteinGrams,
       'calories': calories,
@@ -402,6 +419,39 @@ class HistoryEntry {
       orElse: () => HistoryCategory.daily,
     );
 
+    final metadata = (map['methodMetadata'] as Map<dynamic, dynamic>?)?.map(
+      (key, value) => MapEntry(key.toString(), value),
+    );
+    var chinUps = map['chinUps'] as int?;
+    int? negativeChinUps = map['negativeChinUps'] as int?;
+    // Old saves: sessions flagged "negatives used" keep their counts as
+    // negatives (#135). Frequency days split per set when sets are stored.
+    if (!map.containsKey('negativeChinUps') &&
+        category == HistoryCategory.daily &&
+        (chinUps ?? 0) > 0) {
+      final sets = metadata?['sets'];
+      if (sets is List &&
+          sets.isNotEmpty &&
+          parsedMethod == DailyMethod.frequency) {
+        var neg = 0;
+        for (final item in sets.whereType<Map>()) {
+          if (item['negativeChinUps'] == null &&
+              (item['usedNegatives'] as bool? ?? false)) {
+            neg += item['chinUps'] as int? ?? 0;
+          }
+        }
+        if (neg > 0) {
+          negativeChinUps = neg;
+          chinUps = chinUps! - neg;
+        }
+      } else if (((map['details'] as String?) ?? '')
+              .contains('negatives used') ||
+          (metadata?['usedNegatives'] as bool? ?? false)) {
+        negativeChinUps = chinUps;
+        chinUps = 0;
+      }
+    }
+
     return HistoryEntry(
       id: map['id'] as String? ??
           '${ts.microsecondsSinceEpoch}_${category.name}',
@@ -411,13 +461,12 @@ class HistoryEntry {
       category: category,
       method: parsedMethod,
       pushUps: map['pushUps'] as int?,
-      chinUps: map['chinUps'] as int?,
+      chinUps: chinUps,
+      negativeChinUps: negativeChinUps,
       weightVolume: (map['weightVolume'] as num?)?.toDouble(),
       proteinGrams: map['proteinGrams'] as int?,
       calories: map['calories'] as int?,
-      methodMetadata: (map['methodMetadata'] as Map<dynamic, dynamic>?)?.map(
-        (key, value) => MapEntry(key.toString(), value),
-      ),
+      methodMetadata: metadata,
     );
   }
 }
@@ -473,6 +522,8 @@ class TrainingState extends ChangeNotifier {
   BackupPreference _backupPreference = BackupPreference.manualExport;
   int _dailyPushUpTarget = 50;
   int _dailyChinUpTarget = 20;
+  int _dailyNegativeChinUpTarget = 20;
+  bool _trackNegativeChinUps = false;
   int _dailyProteinTarget = 180;
   int _dailyCalorieTarget = 2200;
   int _dailyProteinConsumed = 0;
@@ -522,6 +573,16 @@ class TrainingState extends ChangeNotifier {
   bool _activeLadderUsedNegatives = false;
   final List<List<int>> _activeCompletedLadders = [];
   final List<int> _activeCurrentLadderRungs = [];
+  // Movement for each rung (#136), parallel to the rung lists above.
+  final List<List<String>> _activeCompletedLadderExercises = [];
+  final List<String> _activeCurrentLadderExercises = [];
+  // Accessory sets logged on the ladder / total work pages (#137, #138).
+  // Totals are always summed from these lists.
+  final List<CalisthenicsAccessoryLog> _activeLadderAccessories = [];
+  final List<CalisthenicsAccessoryLog> _activeTotalWorkAccessories = [];
+  // Ladder Method accessories performed as ascending rungs (1, 2, 3...) instead
+  // of straight sets (#136). Timed accessories always stay straight sets.
+  final Set<String> _ladderStyleAccessories = <String>{};
 
   // In-progress Total Work Method state (persisted across tab/method switching)
   String _activeTotalWorkExercise = 'Push-ups';
@@ -895,7 +956,7 @@ class TrainingState extends ChangeNotifier {
     'Plank',
     'Hollow Body Hold',
     'Face Pulls',
-    'Conditioning Finisher (placeholder)',
+    'Conditioning Finisher',
   ];
 
   static const Map<DailyMethod, List<String>>
@@ -1157,6 +1218,10 @@ class TrainingState extends ChangeNotifier {
   BackupPreference get backupPreference => _backupPreference;
   int get dailyPushUpTarget => _dailyPushUpTarget;
   int get dailyChinUpTarget => _dailyChinUpTarget;
+  int get dailyNegativeChinUpTarget => _dailyNegativeChinUpTarget;
+
+  /// When on, negative chin-ups get their own option, count and bar (#135).
+  bool get trackNegativeChinUps => _trackNegativeChinUps;
   int get dailyProteinTarget => _dailyProteinTarget;
   int get dailyCalorieTarget => _dailyCalorieTarget;
   int get dailyProteinConsumed => _dailyProteinConsumed;
@@ -1209,6 +1274,8 @@ class TrainingState extends ChangeNotifier {
       _todayFrequencySets.fold(0, (sum, set) => sum + set.pushUps);
   int get todayFrequencyChinUps =>
       _todayFrequencySets.fold(0, (sum, set) => sum + set.chinUps);
+  int get todayFrequencyNegativeChinUps =>
+      _todayFrequencySets.fold(0, (sum, set) => sum + set.negativeChinUps);
 
   /// Accessories logged for the active calendar day (reps or seconds).
   List<CalisthenicsAccessoryLog> get todayFrequencyAccessories =>
@@ -1276,6 +1343,44 @@ class TrainingState extends ChangeNotifier {
       _activeCompletedLadders.map((l) => List<int>.unmodifiable(l)));
   List<int> get activeCurrentLadderRungs =>
       List.unmodifiable(_activeCurrentLadderRungs);
+  List<List<String>> get activeCompletedLadderExercises => List.unmodifiable(
+      _activeCompletedLadderExercises.map((l) => List<String>.unmodifiable(l)));
+  List<String> get activeCurrentLadderExercises =>
+      List.unmodifiable(_activeCurrentLadderExercises);
+
+  /// Rungs logged for [exercise] across all ladders in the session.
+  int ladderRepsFor(String exercise) {
+    var total = 0;
+    for (var i = 0; i < _activeCompletedLadders.length; i++) {
+      for (var j = 0; j < _activeCompletedLadders[i].length; j++) {
+        if (_activeCompletedLadderExercises[i][j] == exercise) {
+          total += _activeCompletedLadders[i][j];
+        }
+      }
+    }
+    for (var j = 0; j < _activeCurrentLadderRungs.length; j++) {
+      if (_activeCurrentLadderExercises[j] == exercise) {
+        total += _activeCurrentLadderRungs[j];
+      }
+    }
+    return total;
+  }
+
+  /// Accessory sets logged for [method] (ladder or total work), oldest first.
+  List<CalisthenicsAccessoryLog> methodAccessoryLogs(DailyMethod method) =>
+      List.unmodifiable(_accessoryListFor(method));
+
+  List<CalisthenicsAccessoryLog> _accessoryListFor(DailyMethod method) =>
+      method == DailyMethod.ladder
+          ? _activeLadderAccessories
+          : _activeTotalWorkAccessories;
+
+  /// Sum of every logged set for [name]; always derived from the list.
+  int methodAccessoryTotal(DailyMethod method, String name) =>
+      _accessoryListFor(method)
+          .where((log) => log.name == name)
+          .fold(0, (sum, log) => sum + log.value);
+
   int get activeLadderNextRung => _activeCurrentLadderRungs.isEmpty
       ? 1
       : _activeCurrentLadderRungs.last + 1;
@@ -1391,14 +1496,15 @@ class TrainingState extends ChangeNotifier {
 
     final totalPushUps = unsavedSets.fold(0, (sum, set) => sum + set.pushUps);
     final totalChinUps = unsavedSets.fold(0, (sum, set) => sum + set.chinUps);
-    final anyNegatives = unsavedSets.any((set) => set.usedNegatives);
+    final totalNegatives =
+        unsavedSets.fold(0, (sum, set) => sum + set.negativeChinUps);
     final continueTitle = savedCount > 0 ? ' (Continued)' : '';
     final accessorySummary = todayFrequencyAccessorySummary;
     final breakdown = unsavedSets
         .asMap()
         .entries
         .map((entry) =>
-            'Set ${savedCount + entry.key + 1}: ${entry.value.pushUps} push-ups, ${entry.value.chinUps} chin-ups${entry.value.usedNegatives ? ' (negatives)' : ''}')
+            'Set ${savedCount + entry.key + 1}: ${entry.value.pushUps} push-ups, ${entry.value.chinUps} chin-ups, ${entry.value.negativeChinUps} negative chin-ups')
         .join('\n');
 
     _history.add(
@@ -1409,9 +1515,11 @@ class TrainingState extends ChangeNotifier {
         method: DailyMethod.frequency,
         pushUps: totalPushUps,
         chinUps: totalChinUps,
+        negativeChinUps: totalNegatives,
         details: 'Auto-saved at day rollover.\n'
             'Total Push-ups: $totalPushUps / $_dailyPushUpTarget\n'
-            'Total Chin-ups: $totalChinUps / $_dailyChinUpTarget${anyNegatives ? ' (negatives used)' : ''}\n'
+            'Total Chin-ups: $totalChinUps / $_dailyChinUpTarget\n'
+            'Total Negative chin-ups: $totalNegatives\n'
             'Sets completed: ${unsavedSets.length}\n'
             'Optional Accessories: $accessorySummary\n\n'
             'Breakdown:\n$breakdown',
@@ -1486,6 +1594,8 @@ class TrainingState extends ChangeNotifier {
       'backupPreference': _backupPreference.name,
       'dailyPushUpTarget': _dailyPushUpTarget,
       'dailyChinUpTarget': _dailyChinUpTarget,
+      'dailyNegativeChinUpTarget': _dailyNegativeChinUpTarget,
+      'trackNegativeChinUps': _trackNegativeChinUps,
       'dailyProteinTarget': _dailyProteinTarget,
       'dailyCalorieTarget': _dailyCalorieTarget,
       'dailyProteinConsumed': _dailyProteinConsumed,
@@ -1502,6 +1612,13 @@ class TrainingState extends ChangeNotifier {
       'activeLadderUsedNegatives': _activeLadderUsedNegatives,
       'activeCompletedLadders': _activeCompletedLadders,
       'activeCurrentLadderRungs': _activeCurrentLadderRungs,
+      'activeCompletedLadderExercises': _activeCompletedLadderExercises,
+      'activeCurrentLadderExercises': _activeCurrentLadderExercises,
+      'activeLadderAccessories':
+          _activeLadderAccessories.map((log) => log.toJsonMap()).toList(),
+      'ladderStyleAccessories': _ladderStyleAccessories.toList(),
+      'activeTotalWorkAccessories':
+          _activeTotalWorkAccessories.map((log) => log.toJsonMap()).toList(),
       // Total Work in-progress state
       'activeTotalWorkExercise': _activeTotalWorkExercise,
       'activeTotalWorkUsedNegatives': _activeTotalWorkUsedNegatives,
@@ -1638,6 +1755,9 @@ class TrainingState extends ChangeNotifier {
     );
     _dailyPushUpTarget = (map['dailyPushUpTarget'] as int? ?? 50).clamp(1, 500);
     _dailyChinUpTarget = (map['dailyChinUpTarget'] as int? ?? 20).clamp(1, 250);
+    _dailyNegativeChinUpTarget =
+        (map['dailyNegativeChinUpTarget'] as int? ?? 20).clamp(1, 250);
+    _trackNegativeChinUps = map['trackNegativeChinUps'] as bool? ?? false;
     _dailyProteinTarget =
         (map['dailyProteinTarget'] as int? ?? 180).clamp(1, 400);
     _dailyCalorieTarget =
@@ -1693,6 +1813,55 @@ class TrainingState extends ChangeNotifier {
       ..addAll(
         (map['activeCurrentLadderRungs'] as List<dynamic>? ?? <dynamic>[])
             .whereType<int>(),
+      );
+    _activeCompletedLadderExercises.clear();
+    final savedLadderExercises =
+        (map['activeCompletedLadderExercises'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<List<dynamic>>()
+            .map((sub) => sub.whereType<String>().toList())
+            .toList();
+    // Older saves had no per-rung movement: use the selected one.
+    for (var i = 0; i < _activeCompletedLadders.length; i++) {
+      final saved = i < savedLadderExercises.length
+          ? savedLadderExercises[i]
+          : <String>[];
+      _activeCompletedLadderExercises.add([
+        for (var j = 0; j < _activeCompletedLadders[i].length; j++)
+          j < saved.length ? saved[j] : _activeLadderExercise,
+      ]);
+    }
+    final savedCurrent =
+        (map['activeCurrentLadderExercises'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<String>()
+            .toList();
+    _activeCurrentLadderExercises
+      ..clear()
+      ..addAll([
+        for (var j = 0; j < _activeCurrentLadderRungs.length; j++)
+          j < savedCurrent.length ? savedCurrent[j] : _activeLadderExercise,
+      ]);
+    for (final entry in {
+      'activeLadderAccessories': _activeLadderAccessories,
+      'activeTotalWorkAccessories': _activeTotalWorkAccessories,
+    }.entries) {
+      entry.value
+        ..clear()
+        ..addAll(
+          (map[entry.key] as List<dynamic>? ?? <dynamic>[])
+              .whereType<Map>()
+              .map((item) =>
+                  item.map((key, value) => MapEntry(key.toString(), value)))
+              .map(CalisthenicsAccessoryLog.fromJsonMap),
+        );
+    }
+
+    _ladderStyleAccessories
+      ..clear()
+      ..addAll(
+        (map['ladderStyleAccessories'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<String>()
+            .where((name) =>
+                measurementForAccessory(name) != AccessoryMeasurement.seconds),
       );
 
     // Restore Total Work in-progress state
@@ -1957,8 +2126,11 @@ class TrainingState extends ChangeNotifier {
   void removeCalisthenicsAccessory(DailyMethod method, int index) {
     final currentList = List<String>.from(getCalisthenicsAccessories(method));
     if (index >= 0 && index < currentList.length) {
-      currentList.removeAt(index);
+      final removed = currentList.removeAt(index);
       _customCalisthenicsAccessoriesByMethod[method.name] = currentList;
+      if (method == DailyMethod.ladder) {
+        _ladderStyleAccessories.remove(removed);
+      }
       _notifyAndPersist();
     }
   }
@@ -1977,6 +2149,10 @@ class TrainingState extends ChangeNotifier {
   void resetCalisthenicsAccessoriesToDefault(DailyMethod method) {
     if (_customCalisthenicsAccessoriesByMethod.containsKey(method.name)) {
       _customCalisthenicsAccessoriesByMethod.remove(method.name);
+      if (method == DailyMethod.ladder) {
+        final names = getCalisthenicsAccessories(method).toSet();
+        _ladderStyleAccessories.removeWhere((name) => !names.contains(name));
+      }
       _notifyAndPersist();
     }
   }
@@ -2154,6 +2330,19 @@ class TrainingState extends ChangeNotifier {
     _notifyAndPersist();
   }
 
+  void setDailyNegativeChinUpTarget(int value) {
+    final adjusted = value.clamp(1, 250);
+    if (_dailyNegativeChinUpTarget == adjusted) return;
+    _dailyNegativeChinUpTarget = adjusted;
+    _notifyAndPersist();
+  }
+
+  void setTrackNegativeChinUps(bool value) {
+    if (_trackNegativeChinUps == value) return;
+    _trackNegativeChinUps = value;
+    _notifyAndPersist();
+  }
+
   void setDailyChinUpTarget(int value) {
     final adjusted = value.clamp(1, 250);
     if (_dailyChinUpTarget == adjusted) {
@@ -2298,13 +2487,15 @@ class TrainingState extends ChangeNotifier {
     required DailyMethod method,
     required int pushUps,
     required int chinUps,
-    required bool usedNegatives,
+    int negativeChinUps = 0,
+    bool usedNegatives = false,
     required String optionalExerciseSummary,
   }) {
     final postContent = AccountabilityTemplateService.generateDailyMethodPost(
       method: method,
       pushUps: pushUps,
       chinUps: chinUps,
+      negativeChinUps: negativeChinUps,
       usedNegatives: usedNegatives,
       optionalExerciseSummary: optionalExerciseSummary,
       userDisplayName: _forumDisplayName,
@@ -2416,14 +2607,14 @@ class TrainingState extends ChangeNotifier {
   void addFrequencySet({
     required int pushUps,
     required int chinUps,
-    required bool usedNegatives,
+    int negativeChinUps = 0,
   }) {
     _rollMacroDayIfNeeded();
     _todayFrequencySets.add(
       FrequencySet(
         pushUps: pushUps,
         chinUps: chinUps,
-        usedNegatives: usedNegatives,
+        negativeChinUps: negativeChinUps,
       ),
     );
     _notifyAndPersist();
@@ -2507,12 +2698,14 @@ class TrainingState extends ChangeNotifier {
 
   void recordLadderRung() {
     _activeCurrentLadderRungs.add(activeLadderNextRung);
+    _activeCurrentLadderExercises.add(_activeLadderExercise);
     _notifyAndPersist();
   }
 
   void undoLadderRung() {
     if (_activeCurrentLadderRungs.isNotEmpty) {
       _activeCurrentLadderRungs.removeLast();
+      _activeCurrentLadderExercises.removeLast();
       _notifyAndPersist();
     }
   }
@@ -2520,7 +2713,10 @@ class TrainingState extends ChangeNotifier {
   void finishCurrentLadder() {
     if (_activeCurrentLadderRungs.isNotEmpty) {
       _activeCompletedLadders.add(List<int>.from(_activeCurrentLadderRungs));
+      _activeCompletedLadderExercises
+          .add(List<String>.from(_activeCurrentLadderExercises));
       _activeCurrentLadderRungs.clear();
+      _activeCurrentLadderExercises.clear();
       _notifyAndPersist();
     }
   }
@@ -2528,6 +2724,7 @@ class TrainingState extends ChangeNotifier {
   void removeCompletedLadder(int index) {
     if (index >= 0 && index < _activeCompletedLadders.length) {
       _activeCompletedLadders.removeAt(index);
+      _activeCompletedLadderExercises.removeAt(index);
       _notifyAndPersist();
     }
   }
@@ -2535,6 +2732,9 @@ class TrainingState extends ChangeNotifier {
   void resetActiveLadderSession() {
     _activeCompletedLadders.clear();
     _activeCurrentLadderRungs.clear();
+    _activeCompletedLadderExercises.clear();
+    _activeCurrentLadderExercises.clear();
+    _activeLadderAccessories.clear();
     _notifyAndPersist();
   }
 
@@ -2587,6 +2787,65 @@ class TrainingState extends ChangeNotifier {
   void resetActiveTotalWorkSession() {
     _activeTotalWorkSets.clear();
     _activeTotalWorkSetExercises.clear();
+    _activeTotalWorkAccessories.clear();
+    _notifyAndPersist();
+  }
+
+  /// Logs one accessory set on the ladder or total work page (#136, #138).
+  CalisthenicsAccessoryLog logMethodAccessory(
+    DailyMethod method,
+    String name, {
+    int? value,
+  }) {
+    final log = CalisthenicsAccessoryLog(
+      name: name,
+      value: (value ?? defaultAccessoryValue(name)).clamp(1, 100000),
+      unit: measurementForAccessory(name),
+    );
+    _accessoryListFor(method).add(log);
+    _notifyAndPersist();
+    return log;
+  }
+
+  void removeMethodAccessoryLog(DailyMethod method, int index) {
+    final list = _accessoryListFor(method);
+    if (index >= 0 && index < list.length) {
+      list.removeAt(index);
+      _notifyAndPersist();
+    }
+  }
+
+  /// Ladder Method accessories that are performed as 1, 2, 3... rungs.
+  ///
+  /// Greyskull LP 3rd edition, The Ladder Method (pp. 64-67), defines ladders
+  /// for chin-ups and push-ups but not for accessories, so both styles are
+  /// offered rather than inventing one (#136).
+  Set<String> get ladderStyleAccessories =>
+      Set<String>.unmodifiable(_ladderStyleAccessories);
+
+  bool isLadderStyleAccessory(String name) =>
+      measurementForAccessory(name) != AccessoryMeasurement.seconds &&
+      _ladderStyleAccessories.contains(name);
+
+  /// Next rung for a ladder-style accessory, based on today's logged rungs.
+  int nextLadderAccessoryRung(String name) =>
+      _activeLadderAccessories.where((log) => log.name == name).length + 1;
+
+  void setAccessoryLadderStyle(String name, bool asLadder) {
+    // Timed accessories (planks, holds) cannot climb in reps.
+    if (measurementForAccessory(name) == AccessoryMeasurement.seconds) {
+      return;
+    }
+    final changed = asLadder
+        ? _ladderStyleAccessories.add(name)
+        : _ladderStyleAccessories.remove(name);
+    if (changed) _notifyAndPersist();
+  }
+
+  void clearMethodAccessories(DailyMethod method) {
+    final list = _accessoryListFor(method);
+    if (list.isEmpty) return;
+    list.clear();
     _notifyAndPersist();
   }
 
@@ -2634,7 +2893,8 @@ class TrainingState extends ChangeNotifier {
     required DailyMethod method,
     required int pushUps,
     required int chinUps,
-    required bool usedNegatives,
+    int negativeChinUps = 0,
+    bool usedNegatives = false,
     required String optionalExerciseSummary,
     String? title,
     String? customDetails,
@@ -2642,7 +2902,7 @@ class TrainingState extends ChangeNotifier {
   }) {
     final methodName = methodLabel(method);
     final fallbackDetails =
-        'Push-ups: $pushUps, Chin-ups: $chinUps${usedNegatives ? ' (negatives used)' : ''}\nOptional: $optionalExerciseSummary';
+        'Push-ups: $pushUps, Chin-ups: $chinUps, Negative chin-ups: $negativeChinUps${usedNegatives ? ' (negatives used)' : ''}\nOptional: $optionalExerciseSummary';
 
     _history.add(
       HistoryEntry(
@@ -2652,6 +2912,7 @@ class TrainingState extends ChangeNotifier {
         method: method,
         pushUps: pushUps,
         chinUps: chinUps,
+        negativeChinUps: negativeChinUps,
         details: customDetails ?? fallbackDetails,
         methodMetadata: metadata,
       ),
@@ -2663,6 +2924,7 @@ class TrainingState extends ChangeNotifier {
         method: method,
         pushUps: pushUps,
         chinUps: chinUps,
+        negativeChinUps: negativeChinUps,
         usedNegatives: usedNegatives,
         optionalExerciseSummary: optionalExerciseSummary,
       );
@@ -2950,7 +3212,7 @@ class TrainingState extends ChangeNotifier {
       case BackupPreference.manualExport:
         return 'Manual export';
       case BackupPreference.cloudSyncFuture:
-        return 'Cloud sync (future)';
+        return 'Cloud backup (coming later)';
     }
   }
 
