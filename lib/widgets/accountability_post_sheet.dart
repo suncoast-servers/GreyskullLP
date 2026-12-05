@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:greyskull_lp/ui/gs_icon.dart';
 import 'package:greyskull_lp/models/accountability_post.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/themes/gs_tokens.dart';
@@ -95,15 +96,16 @@ class _AccountabilityPostSheetState extends State<AccountabilityPostSheet> {
           // Title & Category
           Row(
             children: [
-              Icon(
-                widget.draft.category == 'weight'
-                    ? Icons.fitness_center
-                    : (widget.draft.category == 'daily'
-                        ? Icons.accessibility_new
-                        : Icons.calendar_today),
-                color: theme.colorScheme.primary,
-                size: 24,
-              ),
+              if (widget.draft.category == 'weight')
+                GsIcon('train', color: theme.colorScheme.primary, size: 26)
+              else
+                Icon(
+                  widget.draft.category == 'daily'
+                      ? Icons.accessibility_new
+                      : Icons.calendar_today,
+                  color: theme.colorScheme.primary,
+                  size: 24,
+                ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -157,7 +159,7 @@ class _AccountabilityPostSheetState extends State<AccountabilityPostSheet> {
                       Text(
                         isSignedIn
                             ? 'Ready for forum submission ($displayName)'
-                            : 'REST API credentials pending founder setup',
+                            : 'Draft ready to copy',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,

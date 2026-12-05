@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/themes/gs_tokens.dart';
 import 'package:greyskull_lp/ui/gs_dialog.dart';
 import 'package:greyskull_lp/models/accountability_post.dart';
 import 'package:greyskull_lp/models/training_state.dart';
@@ -484,7 +485,9 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = target > 0 ? (current / target).clamp(0.0, 1.0) : 0.0;
-    final percent = (progress * 100).toInt();
+    final percent = target > 0 ? (current * 100 / target).round() : 0;
+    final over = percent > 100;
+    final overColor = context.gs.danger;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,14 +496,17 @@ class _ProgressBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
-            Text('$current / $target reps ($percent%)'),
+            Text('$current / $target reps ($percent%)',
+                style: over
+                    ? TextStyle(color: overColor, fontWeight: FontWeight.w700)
+                    : null),
           ],
         ),
         const SizedBox(height: 6),
         LinearProgressIndicator(
           value: progress,
           backgroundColor: AppTheme.subtleFill(context),
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+          valueColor: AlwaysStoppedAnimation<Color>(over ? overColor : color),
           minHeight: 8,
           borderRadius: BorderRadius.circular(4),
         ),

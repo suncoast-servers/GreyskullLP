@@ -257,8 +257,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Forum Accountability Post'), findsOneWidget);
-      expect(find.text('REST API credentials pending founder setup'),
-          findsOneWidget);
+      expect(find.text('Draft ready to copy'), findsOneWidget);
       expect(find.text('[b]Greyskull LP - Test Log[/b]'), findsOneWidget);
 
       // Tap Copy Draft button

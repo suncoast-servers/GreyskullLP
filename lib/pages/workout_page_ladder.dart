@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/ui/gs_icon.dart';
 import 'package:greyskull_lp/ui/gs_dialog.dart';
 import 'package:greyskull_lp/models/accountability_post.dart';
 import 'package:greyskull_lp/models/training_state.dart';
@@ -253,7 +254,7 @@ class _WorkoutPageLadderState extends State<WorkoutPageLadder> {
                         ButtonSegment(
                             value: 'Chin-ups',
                             label: Text('Chin-ups (Primary)'),
-                            icon: Icon(Icons.fitness_center)),
+                            icon: GsIcon('train', size: 18)),
                         ButtonSegment(
                             value: 'Push-ups', label: Text('Push-ups')),
                       ],

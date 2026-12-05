@@ -141,12 +141,12 @@ class _WorkoutSetupPageState extends State<WorkoutSetupPage> {
                         value: trainingState.restAfterExerciseSeconds,
                         dropdownColor: tokens.surface2,
                         underline: const SizedBox.shrink(),
-                        items: const <int>[0, 60, 90, 120, 180]
+                        items: const <int>[0, 30, 60, 90, 120, 180]
                             .map((seconds) => DropdownMenuItem<int>(
                                   value: seconds,
                                   child: Text(
                                     seconds == 0
-                                        ? 'Same as sets'
+                                        ? 'Same as lifts'
                                         : '$seconds s',
                                   ),
                                 ))

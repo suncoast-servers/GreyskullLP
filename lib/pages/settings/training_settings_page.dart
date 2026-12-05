@@ -4,7 +4,7 @@ import 'package:greyskull_lp/pages/settings/settings_common.dart';
 import 'package:greyskull_lp/themes/gs_tokens.dart';
 import 'package:greyskull_lp/ui/gs_widgets.dart';
 
-/// Program level, daily method, targets, nutrition and barbell template.
+/// Program level, daily method, rep targets and barbell template.
 class TrainingSettingsPage extends StatelessWidget {
   const TrainingSettingsPage({super.key});
 
@@ -102,38 +102,6 @@ class TrainingSettingsPage extends StatelessWidget {
                   ),
                 );
               }),
-              Row(
-                children: <Widget>[
-                  Icon(Icons.shield_outlined, size: 15, color: tokens.ok),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'Zero data loss: changing your level changes UI complexity without deleting or modifying any prior workout history or PRs.',
-                      style: TextStyle(
-                        fontFamily: GsFont.body,
-                        fontSize: 10.5,
-                        height: 1.45,
-                        fontStyle: FontStyle.italic,
-                        color: tokens.ok,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () {
-                  trainingState.resetOnboarding();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                          'Starter onboarding reset. Switch to Workout tab to view starter onboarding.'),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.restart_alt, size: 16),
-                label: const Text('Reset Starter Onboarding Prompt'),
-              ),
               const SettingsSectionTitle('Preferred Daily Method'),
               SegmentedButton<DailyMethod>(
                 segments: DailyMethod.values
@@ -172,41 +140,8 @@ class TrainingSettingsPage extends StatelessWidget {
                           trainingState.dailyChinUpTarget + 1),
                       unit: 'reps',
                     ),
-                    SettingsTargetAdjuster(
-                      label: 'Daily protein target',
-                      value: trainingState.dailyProteinTarget,
-                      onDecrease: () => trainingState.setDailyProteinTarget(
-                          trainingState.dailyProteinTarget - 5),
-                      onIncrease: () => trainingState.setDailyProteinTarget(
-                          trainingState.dailyProteinTarget + 5),
-                      unit: 'g',
-                    ),
-                    SettingsTargetAdjuster(
-                      label: 'Daily calorie target',
-                      value: trainingState.dailyCalorieTarget,
-                      onDecrease: () => trainingState.setDailyCalorieTarget(
-                          trainingState.dailyCalorieTarget - 50),
-                      onIncrease: () => trainingState.setDailyCalorieTarget(
-                          trainingState.dailyCalorieTarget + 50),
-                      unit: 'kcal',
-                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              SegmentedButton<NutritionMode>(
-                segments: NutritionMode.values
-                    .map(
-                      (mode) => ButtonSegment<NutritionMode>(
-                        value: mode,
-                        label: Text(TrainingState.nutritionModeLabel(mode)),
-                      ),
-                    )
-                    .toList(),
-                selected: <NutritionMode>{trainingState.nutritionMode},
-                onSelectionChanged: (selection) {
-                  trainingState.setNutritionMode(selection.first);
-                },
               ),
               const SettingsSectionTitle(
                 'Barbell Program Template',

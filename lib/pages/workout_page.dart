@@ -445,7 +445,7 @@ void showStarterOnboardingDialog(BuildContext context,
                         color: Theme.of(context).colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.fitness_center, size: 24),
+                      child: const GsIcon('train', size: 26),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

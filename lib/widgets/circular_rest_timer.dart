@@ -104,13 +104,6 @@ class _CircularRestTimerState extends State<CircularRestTimer> {
         _ => 68,
       };
 
-  void _adjust(int delta) {
-    setState(() {
-      _elapsed = (_elapsed - delta).clamp(0, widget.seconds);
-      _finished = _elapsed >= widget.seconds;
-    });
-  }
-
   void _skip() {
     _ticker?.cancel();
     widget.onDismissed?.call();
@@ -202,16 +195,6 @@ class _CircularRestTimerState extends State<CircularRestTimer> {
               Wrap(
                 spacing: 2,
                 children: <Widget>[
-                  TextButton(
-                    onPressed: () => _adjust(-15),
-                    style: _compactButtonStyle(tokens),
-                    child: const Text('-15 s'),
-                  ),
-                  TextButton(
-                    onPressed: () => _adjust(15),
-                    style: _compactButtonStyle(tokens),
-                    child: const Text('+15 s'),
-                  ),
                   TextButton(
                     onPressed: _skip,
                     style: _compactButtonStyle(tokens),

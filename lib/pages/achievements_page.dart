@@ -99,7 +99,7 @@ class AchievementsPage extends StatelessWidget {
                 color: tokens.surface2,
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  'Badges are calculated from your saved workouts on this device — '
+                  'Badges are calculated from your saved workouts on this device; '
                   'no account, no server and no fake progress. Total volume uses tonnes '
                   '(1 t = 2,204.6 lb).',
                   style: TextStyle(

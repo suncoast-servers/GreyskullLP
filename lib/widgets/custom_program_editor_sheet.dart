@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/ui/gs_icon.dart';
 import 'package:greyskull_lp/ui/gs_dialog.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/themes/gs_tokens.dart';
@@ -65,7 +66,7 @@ class _CustomProgramEditorSheetState extends State<CustomProgramEditorSheet> {
               final details = TrainingState.templateDefinitions[template]!;
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.fitness_center),
+                leading: const GsIcon('train', size: 22),
                 title: Text(details.name,
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(details.subtitle,

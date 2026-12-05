@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/pages/settings/settings_common.dart';
-import 'package:greyskull_lp/themes/gs_tokens.dart';
 import 'package:greyskull_lp/ui/gs_widgets.dart';
 import 'package:greyskull_lp/services/workout_notification_service.dart';
 
@@ -11,7 +10,6 @@ class TimingSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.gs;
     return Scaffold(
       appBar: AppBar(title: const Text('Timing & Alerts')),
       body: AnimatedBuilder(
@@ -45,7 +43,7 @@ class TimingSettingsPage extends StatelessWidget {
                         isExpanded: true,
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: 'Default rest',
+                          labelText: 'Rest after finishing a set',
                         ),
                         items: TrainingState.restTimerPresets
                             .map(
@@ -106,12 +104,12 @@ class TimingSettingsPage extends StatelessWidget {
                         isExpanded: true,
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: 'Rest after finishing a lift',
+                          labelText: 'Rest after finishing a lift (last set)',
                         ),
                         items: const <DropdownMenuItem<int>>[
                           DropdownMenuItem(
                             value: 0,
-                            child: Text('Same as the lift rest'),
+                            child: Text('Same as after a set'),
                           ),
                           DropdownMenuItem(
                               value: 30, child: Text('30 seconds')),
@@ -121,6 +119,8 @@ class TimingSettingsPage extends StatelessWidget {
                               value: 90, child: Text('90 seconds')),
                           DropdownMenuItem(
                               value: 120, child: Text('120 seconds')),
+                          DropdownMenuItem(
+                              value: 180, child: Text('180 seconds')),
                         ],
                         onChanged: (value) {
                           if (value != null) {
@@ -198,21 +198,6 @@ class TimingSettingsPage extends StatelessWidget {
                         },
                       ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              GsCard(
-                color: tokens.surface2,
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  'Reminders and the ongoing notification are local to this device. '
-                  'They can be disabled at any time without affecting your logs.',
-                  style: TextStyle(
-                    fontFamily: GsFont.body,
-                    fontSize: 11,
-                    height: 1.45,
-                    color: tokens.muted,
-                  ),
                 ),
               ),
             ],

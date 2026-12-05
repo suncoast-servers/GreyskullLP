@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/themes/gs_tokens.dart';
 import 'package:greyskull_lp/themes/theme.dart';
 
 /// Shared progress + log rows for the calisthenics methods (issue #111).
@@ -27,7 +28,9 @@ class MethodLiftProgressRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = target > 0 ? (current / target).clamp(0.0, 1.0) : 0.0;
-    final percent = (progress * 100).toInt();
+    final percent = target > 0 ? (current * 100 / target).round() : 0;
+    final over = percent > 100;
+    final overColor = context.gs.danger;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -44,7 +47,10 @@ class MethodLiftProgressRow extends StatelessWidget {
                 ),
               ),
               Text('$current / $target $unit ($percent%)',
-                  style: const TextStyle(fontSize: 12)),
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: over ? overColor : null,
+                      fontWeight: over ? FontWeight.w700 : null)),
             ],
           ),
           const SizedBox(height: 6),
@@ -52,7 +58,9 @@ class MethodLiftProgressRow extends StatelessWidget {
             value: progress,
             backgroundColor: AppTheme.subtleFill(context),
             valueColor: AlwaysStoppedAnimation<Color>(
-              color ?? Theme.of(context).colorScheme.secondary,
+              over
+                  ? overColor
+                  : (color ?? Theme.of(context).colorScheme.secondary),
             ),
             minHeight: 8,
             borderRadius: BorderRadius.circular(4),

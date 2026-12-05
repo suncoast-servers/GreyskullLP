@@ -20,6 +20,7 @@ class WorkoutPageWeight extends StatefulWidget {
     super.key,
     this.liveMode = false,
     this.onSessionLogged,
+    this.startAfter,
   });
 
   /// When true the page runs as the focused live session (issue #80):
@@ -30,6 +31,10 @@ class WorkoutPageWeight extends StatefulWidget {
   /// Lets the live shell stop its ongoing notification when the session is
   /// logged (#112).
   final VoidCallback? onSessionLogged;
+
+  /// In live mode the session stopwatch waits for this future (the tutorial)
+  /// before it starts counting.
+  final Future<void>? startAfter;
 
   @override
   State<WorkoutPageWeight> createState() => _WorkoutPageWeightState();
@@ -84,12 +89,17 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
   void initState() {
     super.initState();
     if (widget.liveMode) {
-      _sessionRunning = true;
-      _sessionSeconds = 0;
-      _sessionTicker = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => setState(() => _sessionSeconds += 1),
-      );
+      (widget.startAfter ?? Future<void>.value()).whenComplete(() {
+        if (!mounted || _sessionRunning) return;
+        setState(() {
+          _sessionRunning = true;
+          _sessionSeconds = 0;
+          _sessionTicker = Timer.periodic(
+            const Duration(seconds: 1),
+            (_) => setState(() => _sessionSeconds += 1),
+          );
+        });
+      });
     }
   }
 
@@ -114,7 +124,7 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
   String _weightLabel(TextEditingController controller) {
     final value = _fieldDouble(controller);
     if (value <= 0) {
-      return '—';
+      return '-';
     }
     final text = value.truncateToDouble() == value
         ? value.toStringAsFixed(0)
@@ -247,7 +257,7 @@ class _WorkoutPageWeightState extends State<WorkoutPageWeight> {
               final details = TrainingState.templateDefinitions[template]!;
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.fitness_center),
+                leading: const GsIcon('train', size: 22),
                 title: Text(details.name,
                     style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(details.subtitle,

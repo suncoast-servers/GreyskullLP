@@ -104,7 +104,7 @@ class _DataSettingsPageState extends State<DataSettingsPage> {
       SnackBar(
         content: Text(
           ok
-              ? 'Demo data loaded — check the Stats and History tabs'
+              ? 'Demo data loaded. Check the Stats and History tabs'
               : 'Demo data import failed',
         ),
       ),

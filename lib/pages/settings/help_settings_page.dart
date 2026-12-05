@@ -59,7 +59,7 @@ class HelpSettingsPage extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
-                            'Tutorials reset — they show again on each screen.'),
+                            'Tutorials reset; they show again on each screen.'),
                       ),
                     );
                   },

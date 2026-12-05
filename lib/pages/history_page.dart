@@ -1,5 +1,6 @@
 import '../services/social_share_service.dart';
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/ui/gs_icon.dart';
 import 'package:greyskull_lp/ui/gs_dialog.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/themes/theme.dart';
@@ -991,8 +992,7 @@ class _ResistanceHistoryCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.fitness_center,
-                                size: 13, color: scheme.secondary),
+                            GsIcon('train', size: 15, color: scheme.secondary),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(

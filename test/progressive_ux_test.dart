@@ -254,7 +254,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Program Level & Progression'), findsOneWidget);
-      expect(find.textContaining('Zero data loss:'), findsOneWidget);
+      expect(find.textContaining('Zero data loss:'), findsNothing);
 
       // Tap Villain radio option
       final villainTile = find.text('Level 2: Villain');
@@ -264,15 +264,8 @@ void main() {
 
       expect(trainingState.programLevel, equals(ProgramLevel.villain));
 
-      // Tap Reset Starter Onboarding Prompt
-      final resetBtn = find.text('Reset Starter Onboarding Prompt');
-      expect(resetBtn, findsOneWidget);
-      await tester.ensureVisible(resetBtn);
-      await tester.tap(resetBtn);
-      await tester.pumpAndSettle();
-
-      expect(trainingState.hasCompletedOnboarding, isFalse);
-      expect(find.textContaining('Starter onboarding reset'), findsOneWidget);
+      // The onboarding reset lives on the Help page, not Training settings.
+      expect(find.text('Reset Starter Onboarding Prompt'), findsNothing);
     });
 
     testWidgets('workout weight page displays foundation tip when on Level 1',

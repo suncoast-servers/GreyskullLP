@@ -19,13 +19,14 @@ class LiveWorkoutPage extends StatefulWidget {
 class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
   Timer? _notificationTimer;
   int _elapsedSeconds = 0;
+  final Completer<void> _tutorialDone = Completer<void>();
 
   void _publishNotification() {
     if (!trainingState.workoutNotifications) return;
     WorkoutNotificationService.instance.showLive(
       title: 'Workout in progress',
       body: 'Session ${_elapsedSeconds ~/ 60}:'
-          '${(_elapsedSeconds % 60).toString().padLeft(2, '0')} — '
+          '${(_elapsedSeconds % 60).toString().padLeft(2, '0')}, '
           'keep the app open to log sets.',
     );
   }
@@ -37,22 +38,26 @@ class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
     if (trainingState.keepScreenAwake) {
       ScreenAwakeService.setAwake(true);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        Tutorials.showIfNeeded(context, 'live_workout');
+        await Tutorials.showIfNeeded(context, 'live_workout');
       }
+      if (!_tutorialDone.isCompleted) _tutorialDone.complete();
+      if (mounted) _startNotifications();
     });
-    if (trainingState.workoutNotifications) {
-      WorkoutNotificationService.instance.requestPermission();
-      _publishNotification();
-      _notificationTimer = Timer.periodic(
-        const Duration(seconds: 15),
-        (_) {
-          _elapsedSeconds += 15;
-          _publishNotification();
-        },
-      );
-    }
+  }
+
+  void _startNotifications() {
+    if (!trainingState.workoutNotifications) return;
+    WorkoutNotificationService.instance.requestPermission();
+    _publishNotification();
+    _notificationTimer = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) {
+        _elapsedSeconds += 15;
+        _publishNotification();
+      },
+    );
   }
 
   void _stopNotifications() {
@@ -117,6 +122,7 @@ class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
         ),
         body: WorkoutPageWeight(
           liveMode: true,
+          startAfter: _tutorialDone.future,
           onSessionLogged: _stopNotifications,
         ),
       ),

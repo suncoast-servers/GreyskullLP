@@ -21,7 +21,7 @@ class DemoSeedService {
   static const int scenarioALengthDays = 90;
 
   static const String scenarioATitle =
-      'Scenario A — 90-day newbie (OG → Villain → Gladiator)';
+      'Scenario A: 90-day newbie (OG → Villain → Gladiator)';
   static const String scenarioADescription =
       'Beginner on the OG Base program for ~30 days, Villain for ~30 days, '
       'then Gladiator with Frequency → Ladder → Total Work transitions.';
@@ -29,7 +29,7 @@ class DemoSeedService {
   static const int scenarioBLengthDays = 90;
 
   static const String scenarioBTitle =
-      'Scenario B — 90-day cut (Frequency → Ladder → Total Work)';
+      'Scenario B: 90-day cut (Frequency → Ladder → Total Work)';
   static const String scenarioBDescription =
       'Overweight trainee in a calorie deficit: stalled/reset barbell loads, '
       'a downward bodyweight trend and Frequency → Ladder → Total Work.';
@@ -367,7 +367,7 @@ class DemoSeedService {
     return {
       'timestamp':
           _at(date, const _ClockTime(hour: 18, minute: 30)).toIso8601String(),
-      'title': '$templateName — ${workout.title}',
+      'title': '$templateName: ${workout.title}',
       'category': 'weight',
       'weightVolume': double.parse(volume.toStringAsFixed(1)),
       'details': details.toString().trim(),

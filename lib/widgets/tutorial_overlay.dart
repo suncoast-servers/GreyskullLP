@@ -40,7 +40,7 @@ class Tutorials {
       TutorialStep(
         title: 'Pick your program',
         body:
-            'Choose OG Base, Villain, Gladiator, a split, or Custom. The cards stay in plain language — no book jargon.',
+            'Choose OG Base, Villain, Gladiator, a split, or Custom. The cards use plain language.',
         icon: Icons.list_alt,
       ),
       TutorialStep(
@@ -60,7 +60,7 @@ class Tutorials {
       TutorialStep(
         title: '5 · 5 · 5+',
         body:
-            'Tap a circle when the set is done. The third set is AMRAP — go past five if you can.',
+            'Tap a circle when the set is done. The third set is AMRAP; go past five if you can.',
         icon: Icons.radio_button_checked,
       ),
       TutorialStep(

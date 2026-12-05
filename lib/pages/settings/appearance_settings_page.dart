@@ -46,29 +46,6 @@ class AppearanceSettingsPage extends StatelessWidget {
                   child: _SkinCard(skin: skin),
                 ),
               ),
-              const SizedBox(height: 8),
-              GsCard(
-                color: tokens.surface2,
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: <Widget>[
-                    GsIcon('info', size: 16, color: tokens.accent),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Themes apply instantly and are saved on this device. '
-                        'No data is changed when you switch skins.',
-                        style: TextStyle(
-                          fontFamily: GsFont.body,
-                          fontSize: 11,
-                          height: 1.45,
-                          color: tokens.muted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           );
         },

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/themes/gs_tokens.dart';
 import 'package:greyskull_lp/ui/gs_dialog.dart';
 import 'package:greyskull_lp/models/accountability_post.dart';
 import 'package:greyskull_lp/models/training_state.dart';
@@ -209,7 +210,10 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
         final remaining = trainingState.activeTotalWorkRemainingReps;
         final progress =
             targetReps > 0 ? (completed / targetReps).clamp(0.0, 1.0) : 0.0;
-        final percent = (progress * 100).toInt();
+        final percent =
+            targetReps > 0 ? (completed * 100 / targetReps).round() : 0;
+        final over = percent > 100;
+        final overColor = context.gs.danger;
 
         final targetPresets = model == 'daily'
             ? [
@@ -354,7 +358,12 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold),
                         ),
-                        Text('$completed / $targetReps reps ($percent%)'),
+                        Text('$completed / $targetReps reps ($percent%)',
+                            style: over
+                                ? TextStyle(
+                                    color: overColor,
+                                    fontWeight: FontWeight.w700)
+                                : null),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -367,7 +376,9 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
                           .onSurface
                           .withValues(alpha: 0.12),
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        Theme.of(context).colorScheme.secondary,
+                        over
+                            ? overColor
+                            : Theme.of(context).colorScheme.secondary,
                       ),
                     ),
                     const SizedBox(height: 8),

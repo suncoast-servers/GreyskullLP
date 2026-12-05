@@ -5,6 +5,7 @@ import 'package:greyskull_lp/pages/settings/accessory_settings_page.dart';
 import 'package:greyskull_lp/pages/settings/appearance_settings_page.dart';
 import 'package:greyskull_lp/pages/settings/data_settings_page.dart';
 import 'package:greyskull_lp/pages/settings/help_settings_page.dart';
+import 'package:greyskull_lp/pages/settings/nutrition_settings_page.dart';
 import 'package:greyskull_lp/pages/settings/sharing_settings_page.dart';
 import 'package:greyskull_lp/pages/settings/timing_settings_page.dart';
 import 'package:greyskull_lp/pages/settings/training_settings_page.dart';
@@ -96,7 +97,7 @@ class SettingsPage extends StatelessWidget {
                 svg: 'layers',
                 title: 'Training preferences',
                 subtitle:
-                    '${TrainingState.methodLabel(trainingState.activeDailyMethod)} · ${TrainingState.nutritionModeLabel(trainingState.nutritionMode)}',
+                    TrainingState.methodLabel(trainingState.activeDailyMethod),
                 page: const TrainingSettingsPage(),
               ),
               const SizedBox(height: 8),
@@ -114,6 +115,15 @@ class SettingsPage extends StatelessWidget {
                 title: 'Accessories',
                 subtitle: _accessorySummary(),
                 page: const AccessorySettingsPage(),
+              ),
+              const SizedBox(height: 8),
+              _row(
+                context,
+                svg: 'food',
+                title: 'Nutrition',
+                subtitle:
+                    '${trainingState.dailyProteinTarget}g protein · ${TrainingState.nutritionModeLabel(trainingState.nutritionMode)}',
+                page: const NutritionSettingsPage(),
               ),
               const GsSectionTitle('Nation & sharing'),
               _row(

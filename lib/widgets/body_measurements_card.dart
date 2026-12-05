@@ -10,10 +10,10 @@ class BodyMeasurementsCard extends StatelessWidget {
   const BodyMeasurementsCard({super.key});
 
   String _value(double? value, String unit) =>
-      value == null ? '—' : '${value.toStringAsFixed(1)} $unit';
+      value == null ? '-' : '${value.toStringAsFixed(1)} $unit';
 
   String _tape(double? cm) {
-    if (cm == null) return '—';
+    if (cm == null) return '-';
     final value = trainingState.tapeFromCm(cm);
     final unit = trainingState.tapeMeasurementsInInches ? 'in' : 'cm';
     return '${value.toStringAsFixed(1)} $unit';
