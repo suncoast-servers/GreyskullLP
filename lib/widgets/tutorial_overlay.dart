@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/ui/gs_dialog.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/themes/theme.dart';
 
@@ -21,6 +22,20 @@ class Tutorials {
   const Tutorials._();
 
   static const Map<String, List<TutorialStep>> steps = {
+    'home': [
+      TutorialStep(
+        title: 'Welcome to Greyskull LP',
+        body:
+            'This home screen shows your program, today\'s session, and streak. Use the tabs below for Workout, Diet, Stats, and more.',
+        icon: Icons.home_outlined,
+      ),
+      TutorialStep(
+        title: 'Section guides',
+        body:
+            'Each major screen shows a short guide the first time you open it. Tap Skip anytime, or replay guides from Settings.',
+        icon: Icons.school_outlined,
+      ),
+    ],
     'weight_setup': [
       TutorialStep(
         title: 'Pick your program',
@@ -166,7 +181,7 @@ class _TutorialDialogState extends State<_TutorialDialog> {
     final step = widget.steps[_index];
     final isLast = _index == widget.steps.length - 1;
 
-    return AlertDialog(
+    return GsAlertDialog(
       title: Row(
         children: [
           Icon(step.icon ?? Icons.info_outline,

@@ -162,3 +162,10 @@ Open-source and free, powered by Suncoast Servers.
 | **6.5" Display** (Required) | iPhone 11 Pro Max / XS Max | 1242 x 2688 |
 | **5.5" Display** (Optional) | iPhone 8 Plus | 1242 x 2208 |
 | **13" iPad** (If iPad supported) | iPad Pro 13-inch | 2064 x 2752 |
+
+## 6. Status snapshot (v0.2.0)
+
+- [x] `ios/Runner/PrivacyInfo.xcprivacy` added and bundled in `Runner.app` (no tracking, no data collected; UserDefaults and file-timestamp reasons declared).
+- [x] `flutter build ios --simulator --no-codesign` succeeds on macOS.
+- [x] Demo data is hidden in release builds (`DemoSeedService.isAvailable` is debug or `--dart-define=ENABLE_DEMO_DATA=true` only).
+- [ ] **Ryan:** approve the production bundle ID (iOS still `com.example.greyskullLp`), create the App ID, then run the archive and TestFlight steps above with his Team.

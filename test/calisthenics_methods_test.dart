@@ -6,6 +6,7 @@ import 'package:greyskull_lp/pages/workout_page_frequency.dart';
 import 'package:greyskull_lp/pages/workout_page_ladder.dart';
 import 'package:greyskull_lp/pages/workout_page_totalwork.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:greyskull_lp/services/food_search_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  issueFixesTests();
   group('TrainingState Calisthenics & History Unit Tests', () {
     test('FrequencySet serializes to/from json cleanly', () {
       final set = FrequencySet(pushUps: 15, chinUps: 5, usedNegatives: true);
@@ -479,6 +481,50 @@ void main() {
       expect(find.text('Evening Total Work'), findsAtLeast(1));
       expect(find.text('Afternoon Ladder'), findsAtLeast(1));
       expect(find.text('Morning Frequency'), findsAtLeast(1));
+    });
+  });
+}
+
+void issueFixesTests() {
+  group('issue fixes #124 #126 #127 #128', () {
+    test('frequency accessory log sums sets (#124)', () {
+      final state = TrainingState();
+      state.logFrequencyAccessory('Dips', value: 10);
+      state.logFrequencyAccessory('Dips', value: 9);
+      expect(state.frequencyAccessoryLogFor('Dips')!.value, 19);
+      state.clearTodayFrequencyAccessories();
+      expect(state.frequencyAccessoryLogFor('Dips'), isNull);
+    });
+
+    test('total work totals are per movement (#126)', () {
+      final state = TrainingState();
+      state.setTotalWorkExercise('Push-ups');
+      state.addTotalWorkSet(10);
+      state.setTotalWorkExercise('Sit-ups');
+      state.addTotalWorkSet(15);
+      expect(state.totalWorkRepsFor('Push-ups'), 10);
+      expect(state.totalWorkRepsFor('Sit-ups'), 15);
+      expect(state.activeTotalWorkSetExercises, ['Push-ups', 'Sit-ups']);
+    });
+
+    test('deleting a diet entry subtracts macros (#127)', () {
+      final state = TrainingState();
+      state.logDietIntake(proteinGrams: 20, calories: 300);
+      final id = state.history.last.id;
+      state.deleteDietEntry(id);
+      expect(state.dailyCaloriesConsumed, 0);
+      expect(state.history.where((e) => e.id == id), isEmpty);
+    });
+
+    test('implausible Open Food Facts rows are rejected (#128)', () {
+      expect(
+          FoodSearchService.isPlausibleOffRow(
+              name: 'Tomato Ketchup', calories: 100, protein: 16),
+          isFalse);
+      expect(
+          FoodSearchService.isPlausibleOffRow(
+              name: 'Chicken breast', calories: 165, protein: 31),
+          isTrue);
     });
   });
 }
