@@ -189,15 +189,12 @@ class SettingsPage extends StatelessWidget {
   }
 
   String _accessorySummary() {
-    final frequency = trainingState
-        .getCalisthenicsAccessories(DailyMethod.frequency)
-        .length;
-    final ladder = trainingState
-        .getCalisthenicsAccessories(DailyMethod.ladder)
-        .length;
-    final totalWork = trainingState
-        .getCalisthenicsAccessories(DailyMethod.totalWork)
-        .length;
+    final frequency =
+        trainingState.getCalisthenicsAccessories(DailyMethod.frequency).length;
+    final ladder =
+        trainingState.getCalisthenicsAccessories(DailyMethod.ladder).length;
+    final totalWork =
+        trainingState.getCalisthenicsAccessories(DailyMethod.totalWork).length;
     return '$frequency + $ladder + $totalWork configured';
   }
 

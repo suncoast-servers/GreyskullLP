@@ -90,7 +90,7 @@ class AccessorySettingsPage extends StatelessWidget {
                         children: ladderAccessories.map((name) {
                           final isTimed =
                               TrainingState.measurementForAccessory(name) ==
-                              AccessoryMeasurement.seconds;
+                                  AccessoryMeasurement.seconds;
                           final asLadder = trainingState.isLadderStyleAccessory(
                             name,
                           );
@@ -102,14 +102,14 @@ class AccessorySettingsPage extends StatelessWidget {
                               isTimed
                                   ? 'Timed accessory: straight sets only'
                                   : asLadder
-                                  ? 'Ladder: 1, 2, 3 reps and up'
-                                  : 'Straight sets',
+                                      ? 'Ladder: 1, 2, 3 reps and up'
+                                      : 'Straight sets',
                             ),
                             value: asLadder,
                             onChanged: isTimed
                                 ? null
                                 : (value) => trainingState
-                                      .setAccessoryLadderStyle(name, value),
+                                    .setAccessoryLadderStyle(name, value),
                           );
                         }).toList(),
                       );
