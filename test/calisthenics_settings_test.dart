@@ -21,14 +21,19 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    // Only the active method is listed (#129).
+    trainingState.setActiveDailyMethod(DailyMethod.frequency);
     await tester.pumpWidget(const MaterialApp(home: AccessorySettingsPage()));
     await tester.pumpAndSettle();
+    expect(find.text('Ladder Accessory Style'), findsNothing);
+    expect(find.text('Ladder Method'), findsNothing);
+    expect(find.text('Total Work Method'), findsNothing);
 
+    trainingState.setActiveDailyMethod(DailyMethod.ladder);
+    await tester.pumpAndSettle();
     expect(find.text('Calisthenics Accessories'), findsOneWidget);
-    // Defaults for the three methods are listed here, not on the workout pages.
     expect(find.text('Dips'), findsWidgets);
     expect(find.text('Inverted Rows'), findsWidgets);
-    expect(find.text('Planks'), findsWidgets);
 
     // Per-accessory ladder style (#136). Timed accessories stay on sets.
     expect(find.text('Ladder Accessory Style'), findsOneWidget);

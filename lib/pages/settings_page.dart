@@ -87,25 +87,9 @@ class SettingsPage extends StatelessWidget {
               _row(
                 context,
                 svg: 'target',
-                title: 'Program & level',
-                subtitle: trainingState.programLevel.shortLabel,
-                page: const TrainingSettingsPage(),
-              ),
-              const SizedBox(height: 8),
-              _row(
-                context,
-                svg: 'layers',
-                title: 'Training preferences',
+                title: 'Program & training',
                 subtitle:
-                    TrainingState.methodLabel(trainingState.activeDailyMethod),
-                page: const TrainingSettingsPage(),
-              ),
-              const SizedBox(height: 8),
-              _row(
-                context,
-                svg: 'db',
-                title: 'Barbell program',
-                subtitle: trainingState.activeBarbellTemplateDetails.name,
+                    '${trainingState.programLevel.shortLabel} · ${TrainingState.methodLabel(trainingState.activeDailyMethod)} · ${trainingState.activeBarbellTemplateDetails.name}',
                 page: const TrainingSettingsPage(),
               ),
               const SizedBox(height: 8),
@@ -198,19 +182,22 @@ class SettingsPage extends StatelessWidget {
       svg: svg,
       title: title,
       subtitle: subtitle,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => page),
-      ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => page)),
     );
   }
 
   String _accessorySummary() {
-    final frequency =
-        trainingState.getCalisthenicsAccessories(DailyMethod.frequency).length;
-    final ladder =
-        trainingState.getCalisthenicsAccessories(DailyMethod.ladder).length;
-    final totalWork =
-        trainingState.getCalisthenicsAccessories(DailyMethod.totalWork).length;
+    final frequency = trainingState
+        .getCalisthenicsAccessories(DailyMethod.frequency)
+        .length;
+    final ladder = trainingState
+        .getCalisthenicsAccessories(DailyMethod.ladder)
+        .length;
+    final totalWork = trainingState
+        .getCalisthenicsAccessories(DailyMethod.totalWork)
+        .length;
     return '$frequency + $ladder + $totalWork configured';
   }
 
