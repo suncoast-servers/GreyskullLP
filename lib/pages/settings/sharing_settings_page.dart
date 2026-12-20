@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/pages/settings/settings_save.dart';
 import 'package:greyskull_lp/models/accountability_post.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/pages/settings/settings_common.dart';
@@ -54,8 +55,8 @@ class _SharingSettingsPageState extends State<SharingSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.gs;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sharing')),
+    return SettingsPageScaffold(
+      title: 'Sharing',
       body: AnimatedBuilder(
         animation: trainingState,
         builder: (context, _) {

@@ -1,11 +1,11 @@
-# GreyskullLP — product roadmap
+# GreyskullLP - product roadmap
 
 **Owner / merge authority:** [@TheDevWhoSaysNi](https://github.com/TheDevWhoSaysNi)  
 **Delivery lead:** [@umerwaqas92](https://github.com/umerwaqas92)  
 **Organization:** [suncoast-servers](https://github.com/suncoast-servers)  
 **Spec:** [PRODUCT_SPEC.md](PRODUCT_SPEC.md)
 
-Open-source, **free** Greyskull LP app — flagship public project for Suncoast Servers.
+Open-source, **free** Greyskull LP app - flagship public project for Suncoast Servers.
 
 ## North star
 
@@ -25,21 +25,21 @@ All active delivery issues are tagged in GitHub milestone **[GreyskullLP v1](htt
 
 ## Phase order (suggested)
 
-1. **Stabilize & ship path** — CI green, release builds documented, store checklists (#12–#13) — **merged via PR #27** (`docs/APPLE_RELEASE_READINESS.md`, `docs/GOOGLE_PLAY_RELEASE_READINESS.md`, Android `key.properties` pattern).
-2. **Book fidelity** — Templates, methods, statistics (#14–#17).
-3. **Look & feel** — Theme proposals (#18) — **merged (v0.1 skins approved)**; see follow-ups below.
-4. **Integrations** — Forum/store research, accountability, social (#19–#22).
-5. **Data architecture** — ADR and migration plan (#23).
+1. **Stabilize & ship path** - CI green, release builds documented, store checklists (#12–#13) - **merged via PR #27** (`docs/APPLE_RELEASE_READINESS.md`, `docs/GOOGLE_PLAY_RELEASE_READINESS.md`, Android `key.properties` pattern).
+2. **Book fidelity** - Templates, methods, statistics (#14–#17).
+3. **Look & feel** - Theme proposals (#18) - **merged (v0.1 skins approved)**; see follow-ups below.
+4. **Integrations** - Forum/store research, accountability, social (#19–#22).
+5. **Data architecture** - ADR and migration plan (#23).
 
 Contractor may parallelize research spikes (store platform, forum stack) early while Ryan creates Play Developer account if missing.
 
 ## Ryan-owned actions
 
-- Official program PDF in repo: `docs/reference/Greyskull_LP_3rd_edition.pdf` (4th edition TBD — see `lib/program/program_source.dart`).
+- Official program PDF in repo: `docs/reference/Greyskull_LP_3rd_edition.pdf` (4th edition TBD - see `lib/program/program_source.dart`).
 - Apple Developer / App Store Connect.
 - Google Play Developer account (create when ready).
 - Approve store listings, privacy policy URL, and attribution copy.
-- **Pin repos** on [profile](https://github.com/TheDevWhoSaysNi) and [org](https://github.com/suncoast-servers) (no public API — use “Customize your pins”).
+- **Pin repos** on [profile](https://github.com/TheDevWhoSaysNi) and [org](https://github.com/suncoast-servers) (no public API - use “Customize your pins”).
 
 ## How work is assigned
 
@@ -49,8 +49,8 @@ Contractor may parallelize research spikes (store platform, forum stack) early w
 
 ## Post–v0.1 design follow-ups (owner notes)
 
-**PR #32 / issue #18 (merged):** Ryan approved the three Greyskull skins (Iron & Bone, Skeletor Havoc, Chalk & Steel) as a solid **v0.1** foundation — cohesive and shippable; visual system is intentionally basic.
+**PR #32 / issue #18 (merged):** Ryan approved the three Greyskull skins (Iron & Bone, Skeletor Havoc, Chalk & Steel) as a solid **v0.1** foundation - cohesive and shippable; visual system is intentionally basic.
 
-**TODO — new GitHub issue (design upgrade epic):** After v0.1, run a dedicated **elevated UI / design system** pass (“design pair extraordinaire”): explore multiple visual directions (typography, spacing, components, iconography, motion), prototype options on device, and lock a v1 design language beyond color-token skins.
+**TODO - new GitHub issue (design upgrade epic):** After v0.1, run a dedicated **elevated UI / design system** pass (“design pair extraordinaire”): explore multiple visual directions (typography, spacing, components, iconography, motion), prototype options on device, and lock a v1 design language beyond color-token skins.
 
 **Done (v0.1):** AppBar returns to the home hub via a **bento (2×3) main menu** icon, not a back arrow (`lib/widgets/bento_menu_icon.dart`).

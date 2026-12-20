@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:greyskull_lp/pages/settings/settings_save.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/pages/settings/settings_common.dart';
 import 'package:greyskull_lp/themes/gs_tokens.dart';
@@ -11,8 +12,8 @@ class TrainingSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.gs;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Training')),
+    return SettingsPageScaffold(
+      title: 'Training',
       body: AnimatedBuilder(
         animation: trainingState,
         builder: (context, _) {
@@ -132,7 +133,7 @@ class TrainingSettingsPage extends StatelessWidget {
                       unit: 'reps',
                     ),
                     SettingsTargetAdjuster(
-                      label: 'Chin-ups / negatives',
+                      label: 'Chin-ups',
                       value: trainingState.dailyChinUpTarget,
                       onDecrease: () => trainingState.setDailyChinUpTarget(
                           trainingState.dailyChinUpTarget - 1),
@@ -140,6 +141,24 @@ class TrainingSettingsPage extends StatelessWidget {
                           trainingState.dailyChinUpTarget + 1),
                       unit: 'reps',
                     ),
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.only(left: 4),
+                      title: const Text('Track negative chin-ups separately'),
+                      value: trainingState.trackNegativeChinUps,
+                      onChanged: trainingState.setTrackNegativeChinUps,
+                    ),
+                    if (trainingState.trackNegativeChinUps)
+                      SettingsTargetAdjuster(
+                        label: 'Negative chin-ups',
+                        value: trainingState.dailyNegativeChinUpTarget,
+                        onDecrease: () =>
+                            trainingState.setDailyNegativeChinUpTarget(
+                                trainingState.dailyNegativeChinUpTarget - 1),
+                        onIncrease: () =>
+                            trainingState.setDailyNegativeChinUpTarget(
+                                trainingState.dailyNegativeChinUpTarget + 1),
+                        unit: 'reps',
+                      ),
                   ],
                 ),
               ),

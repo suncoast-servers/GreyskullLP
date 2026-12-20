@@ -1,4 +1,4 @@
-# Greyskull LP — Forum Accountability Posts Architecture
+# Greyskull LP - Forum Accountability Posts Architecture
 
 **Owner / Product Authority:** [@TheDevWhoSaysNi](https://github.com/TheDevWhoSaysNi)  
 **Delivery Lead:** [@umerwaqas92](https://github.com/umerwaqas92)  
@@ -32,7 +32,7 @@ Located in [lib/pages/settings_page.dart](file:///Users/umerwaqas/Downloads/ryan
 
 ### A. Barbell Weight Program Log
 ```text
-[b]Greyskull LP — Workout Accountability Log[/b]
+[b]Greyskull LP - Workout Accountability Log[/b]
 📅 Date: 2026-11-11
 🏋️ Session Type: Barbell Strength Training
 👤 Lifter: JohnnyFan99
@@ -49,13 +49,13 @@ Barbell Row, Romanian Deadlift
 📝 Notes:
 Solid AMRAP reps today. Good bar speed.
 
-— Logged with the Official Greyskull LP App
+- Logged with the Official Greyskull LP App
 https://store.greyskullnation.com/
 ```
 
 ### B. Daily Calisthenics Log
 ```text
-[b]Greyskull LP — Daily Calisthenics Accountability[/b]
+[b]Greyskull LP - Daily Calisthenics Accountability[/b]
 📅 Date: 2026-11-11
 💪 Method: Frequency Method
 👤 Lifter: JohnnyFan99
@@ -65,13 +65,13 @@ https://store.greyskullnation.com/
 • Chin-ups: 25 reps
 • Optional: Dips, Plank
 
-— Logged with the Official Greyskull LP App
+- Logged with the Official Greyskull LP App
 https://store.greyskullnation.com/
 ```
 
 ### C. End-of-Day Summary
 ```text
-[b]Greyskull LP — End-of-Day Accountability Summary[/b]
+[b]Greyskull LP - End-of-Day Accountability Summary[/b]
 📅 Date: 2026-11-11
 👤 Lifter: JohnnyFan99
 
@@ -87,7 +87,7 @@ Bench Press, Squat
 • Protein: 185g
 • Calories: 2,210 kcal
 
-— Logged with the Official Greyskull LP App
+- Logged with the Official Greyskull LP App
 https://store.greyskullnation.com/
 ```
 
@@ -114,7 +114,7 @@ Because WordPress REST API application credentials or JWT tokens have not yet be
    Content-Type: application/json
    
    {
-     "title": "Workout Accountability Log — 2026-11-11",
+     "title": "Workout Accountability Log - 2026-11-11",
      "content": "<p>...</p>",
      "status": "publish",
      "categories": [forum_accountability_category_id]

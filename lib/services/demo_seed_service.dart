@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:greyskull_lp/models/training_state.dart';
 
-/// QA demo data fixtures (issues #55 / #56) — **permanent** owner comparison set.
+/// QA demo data fixtures (issues #55 / #56) - **permanent** owner comparison set.
 ///
 /// Scenario A (newbie) and Scenario B (cutting) must remain available on owner
 /// QA builds so Stats/History can be compared between the two synthetic users.
@@ -147,7 +147,7 @@ class DemoSeedService {
           'proteinGrams': protein,
           'calories': calories,
           'details':
-              'Protein: ${protein}g, Calories: $calories\nNote: Demo fixture (Scenario A)',
+              'Protein: ${protein}g, Calories: $calories\nNote: Sample data (A)',
         });
       }
     }
@@ -279,7 +279,7 @@ class DemoSeedService {
           'proteinGrams': protein,
           'calories': calories,
           'details':
-              'Protein: ${protein}g, Calories: $calories\nBodyweight: ${bodyweight.toStringAsFixed(1)} kg\nNote: Demo fixture (Scenario B, cutting)',
+              'Protein: ${protein}g, Calories: $calories\nBodyweight: ${bodyweight.toStringAsFixed(1)} kg\nNote: Sample data (B, cutting)',
         });
       }
     }

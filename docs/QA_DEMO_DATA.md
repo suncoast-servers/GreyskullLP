@@ -35,7 +35,7 @@ Example owner build:
 flutter build apk --release --dart-define=ENABLE_DEMO_DATA=true
 ```
 
-## Scenario A — 90-day newbie (OG → Villain → Gladiator)
+## Scenario A - 90-day newbie (OG → Villain → Gladiator)
 
 Issue: [#55](https://github.com/suncoast-servers/GreyskullLP/issues/55)
 
@@ -62,8 +62,8 @@ Issue: [#55](https://github.com/suncoast-servers/GreyskullLP/issues/55)
    ```
 2. Open **Settings** (gear icon, top right).
 3. Scroll to **QA / Demo Data**.
-4. Tap **Scenario A — 90-day newbie (OG → Villain → Gladiator)**.
-5. Confirm **Import demo data** (this replaces current app data — export a
+4. Tap **Scenario A - 90-day newbie (OG → Villain → Gladiator)**.
+5. Confirm **Import demo data** (this replaces current app data - export a
    backup first if you have real logs).
 
 Then open **Stats** and **History** to review charts, PRs, and method
@@ -78,7 +78,7 @@ transitions.
 The payload is a normal `schemaVersion: 2` backup, so
 **Settings → Backups → Restore from Pasted Backup** accepts it too.
 
-## Scenario B — 90-day cut (Frequency → Ladder → Total Work)
+## Scenario B - 90-day cut (Frequency → Ladder → Total Work)
 
 Issue: [#56](https://github.com/suncoast-servers/GreyskullLP/issues/56)
 

@@ -138,7 +138,7 @@ void main() {
       final entry = state.history.first;
       expect(entry.method, DailyMethod.frequency);
       expect(entry.pushUps, 21); // 10 + 11
-      expect(entry.chinUps, 4);
+      expect((entry.chinUps ?? 0) + (entry.negativeChinUps ?? 0), 4);
       expect(entry.title, contains('Frequency Method Day Summary'));
       expect(entry.details, contains('Auto-saved at day rollover'));
       expect(entry.details, contains('Planks (60s)'));
@@ -176,7 +176,7 @@ void main() {
 
     test('ensureCurrentDay is a no-op while the day is current', () {
       final state = TrainingState();
-      state.addFrequencySet(pushUps: 10, chinUps: 3, usedNegatives: false);
+      state.addFrequencySet(pushUps: 10, chinUps: 3);
 
       state.ensureCurrentDay();
 

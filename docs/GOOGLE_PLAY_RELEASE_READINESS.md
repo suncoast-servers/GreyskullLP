@@ -121,7 +121,7 @@ Google Play enforces strict guidelines for apps in the Health & Fitness category
 ## 5. Google Play Store Listing Draft & Graphical Assets
 
 ### Text Metadata
-- **App title**: `Greyskull LP — Workout Tracker` (max 30 chars)
+- **App title**: `Greyskull LP - Workout Tracker` (max 30 chars)
 - **Short description**: `Official Johnny Pain Greyskull LP strength and calisthenics workout companion.` (max 80 chars)
 - **Full description**: (Same comprehensive copy as in `docs/APPLE_RELEASE_READINESS.md`).
 

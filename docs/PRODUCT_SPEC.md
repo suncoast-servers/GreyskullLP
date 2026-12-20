@@ -1,4 +1,4 @@
-# GreyskullLP — product specification (v1 target)
+# GreyskullLP - product specification (v1 target)
 
 **Sanction:** Official Greyskull LP program (Johnny Pain).  
 **Positioning:** Free, open-source workout app published by [Suncoast Servers](https://github.com/suncoast-servers).  
@@ -21,13 +21,13 @@ No signing keys or store API JSON in the repository.
 
 ## Core program (from book)
 
-1. **Barbell templates** — Simple Greyskull LP weight templates with user customization and **accessory exercises** per book guidance (non-trivial UX).
-2. **Calisthenics — three methods** (must be first-class, not afterthoughts):
+1. **Barbell templates** - Simple Greyskull LP weight templates with user customization and **accessory exercises** per book guidance (non-trivial UX).
+2. **Calisthenics - three methods** (must be first-class, not afterthoughts):
    - **Frequency method**
    - **Ladder method**
    - **Total work method**
-3. **Progress analytics** — Volume and method-appropriate metrics over time (charts, history, stats screens). Users should see progression when they add weight work, switch methods, or increase complexity.
-4. **Progressive UX** — Default path: basic weight program + frequency method; allow graduation to ladder/total work and richer accessories without breaking prior data.
+3. **Progress analytics** - Volume and method-appropriate metrics over time (charts, history, stats screens). Users should see progression when they add weight work, switch methods, or increase complexity.
+4. **Progressive UX** - Default path: basic weight program + frequency method; allow graduation to ladder/total work and richer accessories without breaking prior data.
 
 **Baseline in repo:** Scaffold screens exist (`workout_page_*.dart`, `training_state.dart`); fidelity to the book is the main delivery gap.
 
@@ -38,12 +38,12 @@ No signing keys or store API JSON in the repository.
 | **Greyskull Nation forum** | WordPress-based; plug-and-play URLs + auth hooks when API keys exist; embedded experience in-app today |
 | **Founder storefront** | Research embed (likely Shopify / [store.greyskullnation.com](https://store.greyskullnation.com/)); configurable URL in settings |
 | **Forum accountability** | Optional posts after workouts / end of day (manual, on-complete, or scheduled); depends on forum auth/API when available |
-| **Social sharing** | Optional share sheet after workout (image/caption/location where platform allows) — no dark patterns |
+| **Social sharing** | Optional share sheet after workout (image/caption/location where platform allows) - no dark patterns |
 
 ## Data & privacy
 
 - **Default:** Local-first on device (current SharedPreferences; propose SQLite/drift migration in ADR).
-- **Optional future:** Ryan-hosted sync on Hetzner VPS — contractor writes **ADR** with cost (order-of-magnitude), security, and opt-in model.
+- **Optional future:** Ryan-hosted sync on Hetzner VPS - contractor writes **ADR** with cost (order-of-magnitude), security, and opt-in model.
 - **Marketing angle:** Open source + local-first + no silent cloud exfiltration.
 - **User responsibility:** Export/backup before uninstall; improve backup UX vs. unofficial apps that rely on sloppy export-only flows.
 

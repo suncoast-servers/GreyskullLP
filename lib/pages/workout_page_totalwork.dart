@@ -8,7 +8,7 @@ import 'package:greyskull_lp/models/training_state.dart';
 import 'package:greyskull_lp/services/calisthenics_reminder_service.dart';
 import 'package:greyskull_lp/themes/theme.dart';
 import 'package:greyskull_lp/widgets/accountability_post_sheet.dart';
-import 'package:greyskull_lp/widgets/method_lift_row.dart';
+import 'package:greyskull_lp/widgets/method_accessory_logger.dart';
 import 'package:greyskull_lp/widgets/tutorial_overlay.dart';
 
 class WorkoutPageTotalWork extends StatefulWidget {
@@ -30,25 +30,6 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
   }
 
   int _repsThisSet = 15;
-  final Map<String, int> _accessoryValues = {};
-  final Set<String> _touchedAccessories = {};
-
-  String _unitFor(String name) => TrainingState.measurementForAccessory(name) ==
-          AccessoryMeasurement.seconds
-      ? 's'
-      : 'reps';
-
-  int _stepFor(String name) => TrainingState.measurementForAccessory(name) ==
-          AccessoryMeasurement.seconds
-      ? 5
-      : 1;
-
-  String _summaryFor(String name) {
-    final value =
-        _accessoryValues[name] ?? TrainingState.defaultAccessoryValue(name);
-    return '$name ($value${_unitFor(name) == 's' ? 's' : ' reps'})';
-  }
-
   void _addSet() {
     if (_repsThisSet <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -85,24 +66,16 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
     }
 
     final exercise = trainingState.activeTotalWorkExercise;
-    final usedNegatives = trainingState.activeTotalWorkUsedNegatives;
     final target = trainingState.activeTotalWorkTargetReps;
     final model = trainingState.activeTotalWorkModel;
     final totalReps = trainingState.activeTotalWorkCompletedReps;
 
-    final configuredAccessories =
-        trainingState.getCalisthenicsAccessories(DailyMethod.totalWork);
-    final accessorySummaries = <String>[];
-    for (final acc in configuredAccessories) {
-      if (_touchedAccessories.contains(acc) &&
-          (_accessoryValues[acc] ?? TrainingState.defaultAccessoryValue(acc)) >
-              0) {
-        accessorySummaries.add(_summaryFor(acc));
-      }
-    }
-    final optional = accessorySummaries.isEmpty
-        ? 'None configured'
-        : accessorySummaries.join(', ');
+    final accessorySummaries = trainingState
+        .methodAccessoryLogs(DailyMethod.totalWork)
+        .map((log) => '${log.name} (${log.formattedValue})')
+        .toList();
+    final optional =
+        accessorySummaries.isEmpty ? 'None' : accessorySummaries.join(', ');
 
     final setBreakdown = sets
         .asMap()
@@ -113,14 +86,12 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
 
     unawaited(CalisthenicsReminderService.cancel());
 
-    final isPushUp = exercise == 'Push-ups';
-    final pushUps = isPushUp ? totalReps : 0;
-    final chinUps = (exercise == 'Dead-Hang Chins' || exercise == 'Chin-ups')
-        ? totalReps
-        : 0;
+    final pushUps = trainingState.totalWorkRepsFor('Push-ups');
+    final chinUps = trainingState.totalWorkRepsFor('Dead-Hang Chins') +
+        trainingState.totalWorkRepsFor('Chin-ups');
+    final negatives = trainingState.totalWorkRepsFor('Negative chin-ups');
 
-    final details =
-        'Exercise: $exercise${usedNegatives ? ' (negatives used)' : ''}\n'
+    final details = 'Exercise: $exercise\n'
         'Model: ${model == 'daily' ? 'Daily Work Target' : 'Weekly Work Target'}\n'
         'Target: $target reps\n'
         'Completed: $totalReps reps in ${sets.length} set${sets.length == 1 ? '' : 's'}\n'
@@ -131,7 +102,7 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
       method: DailyMethod.totalWork,
       pushUps: pushUps,
       chinUps: chinUps,
-      usedNegatives: usedNegatives,
+      negativeChinUps: negatives,
       optionalExerciseSummary: optional,
       title:
           'Total Work Method ($exercise - ${model == 'daily' ? 'Daily' : 'Weekly'})',
@@ -163,10 +134,6 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
           ElevatedButton(
             onPressed: () {
               trainingState.resetActiveTotalWorkSession();
-              setState(() {
-                _accessoryValues.clear();
-                _touchedAccessories.clear();
-              });
               Navigator.of(ctx).pop();
             },
             child: const Text('Clear Session'),
@@ -202,7 +169,8 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
       animation: trainingState,
       builder: (context, _) {
         final selectedExercise = trainingState.activeTotalWorkExercise;
-        final usedNegatives = trainingState.activeTotalWorkUsedNegatives;
+        final isChinKind = selectedExercise == 'Dead-Hang Chins' ||
+            selectedExercise == 'Negative chin-ups';
         final model = trainingState.activeTotalWorkModel;
         final targetReps = trainingState.activeTotalWorkTargetReps;
         final sets = trainingState.activeTotalWorkSets;
@@ -217,13 +185,13 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
 
         final targetPresets = model == 'daily'
             ? [
-                selectedExercise == 'Dead-Hang Chins' ? 10 : 70,
-                selectedExercise == 'Dead-Hang Chins' ? 20 : 100,
-                selectedExercise == 'Dead-Hang Chins' ? 30 : 150,
+                isChinKind ? 10 : 70,
+                isChinKind ? 20 : 100,
+                isChinKind ? 30 : 150,
               ]
             : [
-                selectedExercise == 'Dead-Hang Chins' ? 60 : 420,
-                selectedExercise == 'Dead-Hang Chins' ? 120 : 600,
+                isChinKind ? 60 : 420,
+                isChinKind ? 120 : 600,
               ];
 
         return ListView(
@@ -259,42 +227,35 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
                       initialValue: selectedExercise,
                       decoration:
                           const InputDecoration(border: OutlineInputBorder()),
-                      items: const [
-                        DropdownMenuItem(
+                      items: [
+                        const DropdownMenuItem(
                             value: 'Push-ups', child: Text('Push-ups')),
-                        DropdownMenuItem(
+                        const DropdownMenuItem(
                             value: 'Dead-Hang Chins',
                             child: Text('Dead-Hang Chins')),
-                        DropdownMenuItem(
+                        if (trainingState.trackNegativeChinUps ||
+                            selectedExercise == 'Negative chin-ups')
+                          const DropdownMenuItem(
+                              value: 'Negative chin-ups',
+                              child: Text('Negative chin-ups')),
+                        const DropdownMenuItem(
                             value: 'Sit-ups', child: Text('Sit-ups')),
-                        DropdownMenuItem(
+                        const DropdownMenuItem(
                             value: 'Burpees', child: Text('Burpees')),
                       ],
                       onChanged: (val) {
                         if (val != null) {
                           trainingState.setTotalWorkExercise(val);
-                          if (val == 'Dead-Hang Chins' && targetReps > 50) {
+                          final chinKind = val == 'Dead-Hang Chins' ||
+                              val == 'Negative chin-ups';
+                          if (chinKind && targetReps > 50) {
                             trainingState.setTotalWorkTargetReps(10);
-                          } else if (val != 'Dead-Hang Chins' &&
-                              targetReps < 50) {
+                          } else if (!chinKind && targetReps < 50) {
                             trainingState.setTotalWorkTargetReps(70);
                           }
                         }
                       },
                     ),
-                    if (selectedExercise == 'Dead-Hang Chins') ...[
-                      const SizedBox(height: 6),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                            'Used negatives instead of full dead-hang chins'),
-                        subtitle: const Text(
-                            'Jump/step to top, lower under control for 5–6s'),
-                        value: usedNegatives,
-                        onChanged: (val) =>
-                            trainingState.setTotalWorkUsedNegatives(val),
-                      ),
-                    ],
                     const Divider(height: 24),
                     const Text('Target Model:',
                         style: TextStyle(fontWeight: FontWeight.w600)),
@@ -522,49 +483,7 @@ class _WorkoutPageTotalWorkState extends State<WorkoutPageTotalWork> {
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            Builder(builder: (context) {
-              final accessories = trainingState
-                  .getCalisthenicsAccessories(DailyMethod.totalWork);
-              if (accessories.isEmpty) {
-                return Text(
-                  'No accessories configured. Add them in Settings → Calisthenics Accessories.',
-                  style: TextStyle(
-                      fontSize: 12, color: AppTheme.mutedText(context)),
-                );
-              }
-              return Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Accessory Progress',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 14),
-                      ),
-                      const SizedBox(height: 10),
-                      ...accessories.map((name) => MethodLiftProgressRow(
-                            label: name,
-                            current: _accessoryValues[name] ?? 0,
-                            target: TrainingState.defaultAccessoryValue(name),
-                            unit: _unitFor(name),
-                          )),
-                      ...accessories.map((name) => MethodLiftCounterRow(
-                            label: name,
-                            value: _accessoryValues[name] ?? 0,
-                            unit: _unitFor(name),
-                            step: _stepFor(name),
-                            onChanged: (next) => setState(() {
-                              _accessoryValues[name] = next;
-                              _touchedAccessories.add(name);
-                            }),
-                          )),
-                    ],
-                  ),
-                ),
-              );
-            }),
+            const MethodAccessoryLogger(method: DailyMethod.totalWork),
             const SizedBox(height: 20),
 
             // Save Session to History

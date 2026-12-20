@@ -118,7 +118,7 @@ When optional cloud sync is enabled, the authentication and encryption model is 
 2. **Optional Passphrase-Based End-to-End Encryption (E2EE):**
    - Lifters can supply an optional master sync passphrase.
    - Data is encrypted client-side using **AES-GCM-256** derived via **Argon2id / PBKDF2**.
-   - Suncoast Servers / Hetzner stores only encrypted ciphertext blobs—even in the event of server compromise, zero training logs or notes are readable.
+   - Suncoast Servers / Hetzner stores only encrypted ciphertext blobs-even in the event of server compromise, zero training logs or notes are readable.
 3. **Transport Security:**
    - Strict TLS 1.3 with Cloudflare / Let's Encrypt certificates.
    - Rate limiting via nginx / reverse proxy to prevent denial-of-service abuse.
@@ -175,5 +175,5 @@ Mobile operating systems (iOS and Android) delete local sandbox files when an ap
 Suncoast Servers and Greyskull LP will prominently advertise this architecture as a core differentiator against corporate fitness apps:
 
 > **Strength Without Surveillance.**  
-> *The official Greyskull LP app is 100% local-first and open-source. Your workouts, lifts, body measurements, and nutrition belong to you—not our servers. No mandatory accounts, no advertising trackers, and no subscription paywalls. Your data stays on your phone, backed up on your terms.*
+> *The official Greyskull LP app is 100% local-first and open-source. Your workouts, lifts, body measurements, and nutrition belong to you-not our servers. No mandatory accounts, no advertising trackers, and no subscription paywalls. Your data stays on your phone, backed up on your terms.*
 

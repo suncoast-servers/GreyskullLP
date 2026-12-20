@@ -40,7 +40,7 @@ class Tutorials {
       TutorialStep(
         title: 'Pick your program',
         body:
-            'Choose OG Base, Villain, Gladiator, a split, or Custom. The cards use plain language.',
+            'Choose OG Base, Villain, Gladiator, a split, or Custom. Tap a card to see what it includes.',
         icon: Icons.list_alt,
       ),
       TutorialStep(
@@ -60,13 +60,13 @@ class Tutorials {
       TutorialStep(
         title: '5 · 5 · 5+',
         body:
-            'Tap a circle when the set is done. The third set is AMRAP; go past five if you can.',
+            'Tap a circle when the set is done. The third set is AMRAP (as many reps as you can); go past five if you can.',
         icon: Icons.radio_button_checked,
       ),
       TutorialStep(
         title: 'Missed a rep count?',
         body:
-            'Press and hold a circle to enter the actual reps for that set. The log keeps the detail.',
+            'Press and hold a circle to change the weight and reps for that set. The log keeps the detail.',
         icon: Icons.touch_app,
       ),
       TutorialStep(
@@ -100,7 +100,7 @@ class Tutorials {
       TutorialStep(
         title: 'Climb the rungs',
         body:
-            'Hit rung 1, 2, 3… then finish the ladder. Rest as needed between rungs.',
+            'A rung is one step of the ladder. Hit rung 1, 2, 3… then finish the ladder. Rest as needed between rungs.',
         icon: Icons.trending_up,
       ),
       TutorialStep(

@@ -61,7 +61,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Local-first. Every change is saved on this device.',
+                            'Everything is saved on this device.',
                             style: TextStyle(
                               fontFamily: GsFont.body,
                               fontSize: 11,
@@ -87,25 +87,9 @@ class SettingsPage extends StatelessWidget {
               _row(
                 context,
                 svg: 'target',
-                title: 'Program & level',
-                subtitle: trainingState.programLevel.shortLabel,
-                page: const TrainingSettingsPage(),
-              ),
-              const SizedBox(height: 8),
-              _row(
-                context,
-                svg: 'layers',
-                title: 'Training preferences',
+                title: 'Program & training',
                 subtitle:
-                    TrainingState.methodLabel(trainingState.activeDailyMethod),
-                page: const TrainingSettingsPage(),
-              ),
-              const SizedBox(height: 8),
-              _row(
-                context,
-                svg: 'db',
-                title: 'Barbell program',
-                subtitle: trainingState.activeBarbellTemplateDetails.name,
+                    '${trainingState.programLevel.shortLabel} · ${TrainingState.methodLabel(trainingState.activeDailyMethod)} · ${trainingState.activeBarbellTemplateDetails.name}',
                 page: const TrainingSettingsPage(),
               ),
               const SizedBox(height: 8),
@@ -148,7 +132,7 @@ class SettingsPage extends StatelessWidget {
                 context,
                 svg: 'cloud',
                 title: 'Backup & data',
-                subtitle: 'Export, restore, privacy & demo data',
+                subtitle: 'Export, restore, privacy & sample data',
                 page: const DataSettingsPage(),
               ),
               const GsSectionTitle('Help'),
@@ -167,7 +151,7 @@ class SettingsPage extends StatelessWidget {
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
-                      '100% local-first · no account required',
+                      'Stays on your phone · no account required',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: GsFont.body,
@@ -198,9 +182,9 @@ class SettingsPage extends StatelessWidget {
       svg: svg,
       title: title,
       subtitle: subtitle,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => page),
-      ),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => page)),
     );
   }
 

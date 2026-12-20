@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 /// Font families bundled with the app for the Greyskull UI refresh.
 ///
 /// The families match the approved design prototype:
-/// * [display] — condensed headings, ranks and large numerals.
-/// * [body] — all reading text and controls.
-/// * [mono] — weights, reps, timers and tabular numerals.
+/// * [display] - condensed headings, ranks and large numerals.
+/// * [body] - all reading text and controls.
+/// * [mono] - weights, reps, timers and tabular numerals.
 abstract final class GsFont {
   static const String display = 'BarlowCondensed';
   static const String body = 'Inter';
@@ -174,7 +174,7 @@ abstract final class GsPalettes {
     accent: Color(0xFFC8A02A),
     accent2: Color(0xFFE8C766),
     accentInk: Color(0xFF0A0B0D),
-    ok: Color(0xFF4C9F70),
+    ok: Color(0xFFC8A02A),
     danger: Color(0xFFE05260),
   );
 
@@ -189,7 +189,7 @@ abstract final class GsPalettes {
     accent: Color(0xFF8B5CF6),
     accent2: Color(0xFFC084FC),
     accentInk: Color(0xFF0A0714),
-    ok: Color(0xFF3FB6A8),
+    ok: Color(0xFF8B5CF6),
     danger: Color(0xFFE05260),
   );
 
@@ -204,7 +204,7 @@ abstract final class GsPalettes {
     accent: Color(0xFF8A6A12),
     accent2: Color(0xFFC8A02A),
     accentInk: Color(0xFFFFFFFF),
-    ok: Color(0xFF3E8A5A),
+    ok: Color(0xFF8A6A12),
     danger: Color(0xFFB4402E),
   );
 }

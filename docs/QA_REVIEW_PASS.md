@@ -5,7 +5,7 @@ v0.1 / store-candidate sign-off.
 
 - **Owner:** Ryan (sign-off), Umer (fix list)
 - **Build under review:** `release/v1.2.0-staging` after #46–#57
-- **Platform:** Android 16 (Redmi 23090RA98G) — iOS pass still required
+- **Platform:** Android 16 (Redmi 23090RA98G) - iOS pass still required
 - **Demo data:** see `docs/QA_DEMO_DATA.md`
 
 ## 1. Load demo data
@@ -14,8 +14,8 @@ Settings (gear) → scroll to **QA / Demo Data** → pick a scenario → **Impor
 
 | Scenario | What it exercises |
 |---|---|
-| **A — 90-day newbie** | OG → Villain → Gladiator, Frequency → Ladder → Total Work, bulking diet |
-| **B — 90-day cut** | stalled/reset barbell loads, falling bodyweight notes, later method transitions |
+| **A - 90-day newbie** | OG → Villain → Gladiator, Frequency → Ladder → Total Work, bulking diet |
+| **B - 90-day cut** | stalled/reset barbell loads, falling bodyweight notes, later method transitions |
 
 Both replace existing data; export a backup first if needed.
 
@@ -81,7 +81,7 @@ Mark each after looking at it with demo data loaded.
 - [ ] **Empty states:** fresh install shows helpful copy, not blank cards
 - [ ] **Orientation:** portrait; landscape does not break layouts
 - [ ] **Text scale:** system font size 1.3× does not clip critical controls
-- [x] **Overnight rollover:** verified on device 2026-11-12 — a day-old tally (2 sets, Planks 60 s) auto-saved to History as "Frequency Method Day Summary" dated 11/11 with the rollover note, and Today's Frequency tally reset to 0 / 50 reps
+- [x] **Overnight rollover:** verified on device 2026-11-12 - a day-old tally (2 sets, Planks 60 s) auto-saved to History as "Frequency Method Day Summary" dated 11/11 with the rollover note, and Today's Frequency tally reset to 0 / 50 reps
 - [ ] **Backup round-trip:** export → clear data → import → history, measurements and settings return
 
 ## 4. Known limitations to accept or file

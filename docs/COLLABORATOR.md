@@ -1,4 +1,4 @@
-# GreyskullLP — contractor onboarding
+# GreyskullLP - contractor onboarding
 
 Welcome, **Umer** ([@umerwaqas92](https://github.com/umerwaqas92)).
 
@@ -6,7 +6,7 @@ You are the **delivery lead** for Flutter work toward **Google Play** and **App 
 
 ## Access model (recommended)
 
-You are an **outside collaborator** on **this repository only** with **`push`** permission — **not** a full `suncoast-servers` organization member. That limits blast radius while still letting you create branches and open pull requests.
+You are an **outside collaborator** on **this repository only** with **`push`** permission - **not** a full `suncoast-servers` organization member. That limits blast radius while still letting you create branches and open pull requests.
 
 After accepting Ryan’s GitHub invitation, confirm access:
 
@@ -35,7 +35,7 @@ Barbell templates and calisthenics methods must match Johnny Pain’s **3rd edit
 
 `main` is **protected**: no direct pushes, PR + approval required, CODEOWNERS review.
 
-1. Pick a **GitHub Issue** under milestone **[GreyskullLP v1](https://github.com/suncoast-servers/GreyskullLP/milestone/1)** — start from epic **#24** — or ask Ryan to create one.
+1. Pick a **GitHub Issue** under milestone **[GreyskullLP v1](https://github.com/suncoast-servers/GreyskullLP/milestone/1)** - start from epic **#24** - or ask Ryan to create one.
 2. Sync and branch:
 
    ```bash
@@ -64,7 +64,7 @@ Branch names: `feat/<issue>-short-name` or `fix/<issue>-short-name`.
 | **GitHub Issues** | Scoped tasks, acceptance criteria, technical discussion |
 | **Pull requests** | Code review, design notes, test evidence |
 | **Upwork** | Contract, schedule, rates, confidential product decisions |
-| **Email** | info@suncoastservers.com — escalations |
+| **Email** | info@suncoastservers.com - escalations |
 
 Read [docs/ROADMAP.md](ROADMAP.md) and [docs/PRODUCT_SPEC.md](PRODUCT_SPEC.md) for phases and v1 scope.
 

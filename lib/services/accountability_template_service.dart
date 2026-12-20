@@ -50,7 +50,8 @@ class AccountabilityTemplateService {
     required DailyMethod method,
     required int pushUps,
     required int chinUps,
-    required bool usedNegatives,
+    int negativeChinUps = 0,
+    bool usedNegatives = false,
     required String optionalExerciseSummary,
     String userDisplayName = '',
     DateTime? date,
@@ -69,6 +70,9 @@ class AccountabilityTemplateService {
     buffer.writeln('• Push-ups: $pushUps reps');
     buffer.writeln(
         '• Chin-ups: $chinUps reps${usedNegatives ? ' (negatives used)' : ''}');
+    if (negativeChinUps > 0) {
+      buffer.writeln('• Negative chin-ups: $negativeChinUps reps');
+    }
     if (optionalExerciseSummary.trim().isNotEmpty &&
         optionalExerciseSummary.trim() != 'None selected') {
       buffer.writeln('• Optional: $optionalExerciseSummary');

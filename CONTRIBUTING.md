@@ -9,6 +9,6 @@ GreyskullLP follows the **Suncoast Servers** pull-request workflow. Read the org
 | [AGENTS.md](AGENTS.md) | Rules for AI coding assistants (Cursor, Codex, etc.) |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Release goals and prioritized backlog |
 
-**Merge authority:** [@TheDevWhoSaysNi](https://github.com/TheDevWhoSaysNi) — contractors open PRs; Ryan (or explicit delegate) merges after review.
+**Merge authority:** [@TheDevWhoSaysNi](https://github.com/TheDevWhoSaysNi) - contractors open PRs; Ryan (or explicit delegate) merges after review.
 
 **Never push directly to `main`.** The `main` branch is protected (required PR + approval + CODEOWNERS review).

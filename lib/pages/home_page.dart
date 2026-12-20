@@ -9,7 +9,7 @@ import 'package:greyskull_lp/ui/gs_widgets.dart';
 import 'package:greyskull_lp/widgets/achievement_badge.dart';
 import 'package:greyskull_lp/widgets/tutorial_overlay.dart';
 
-/// Dashboard-style home. Every tile and action routes to an existing tab —
+/// Dashboard-style home. Every tile and action routes to an existing tab -
 /// no new destinations or data were added.
 class HomePage extends StatefulWidget {
   final Function(int) onItemSelected;

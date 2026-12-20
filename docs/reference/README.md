@@ -4,7 +4,7 @@ Johnny Pain’s **Greyskull LP (3rd edition)** is the authoritative source for b
 
 | File | Purpose |
 |------|--------|
-| [`Greyskull_LP_3rd_edition.pdf`](Greyskull_LP_3rd_edition.pdf) | Licensed program text — use for template fidelity, copy review, and contractor QA |
+| [`Greyskull_LP_3rd_edition.pdf`](Greyskull_LP_3rd_edition.pdf) | Licensed program text - use for template fidelity, copy review, and contractor QA |
 
 When validating features (issues #14–#17, barbell templates, etc.), compare UI and data models against this PDF.
 

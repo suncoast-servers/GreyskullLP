@@ -277,9 +277,7 @@ void main() {
 
       for (final row in <String>[
         'Appearance & themes',
-        'Program & level',
-        'Training preferences',
-        'Barbell program',
+        'Program & training',
         'Accessories',
         'Sharing & accountability',
         'Timing & alerts',

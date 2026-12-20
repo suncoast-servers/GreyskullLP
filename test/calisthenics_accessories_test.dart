@@ -209,6 +209,10 @@ void main() {
       await tester.ensureVisible(increaseRows);
       await tester.tap(increaseRows);
       await tester.pumpAndSettle();
+      final logAcc = find.text('Log Accessory Set');
+      await tester.ensureVisible(logAcc);
+      await tester.tap(logAcc);
+      await tester.pumpAndSettle();
 
       // Save to history
       final saveBtn = find.text('Log Ladder Session to History');
@@ -252,6 +256,10 @@ void main() {
       expect(increasePlanks, findsOneWidget);
       await tester.ensureVisible(increasePlanks);
       await tester.tap(increasePlanks);
+      await tester.pumpAndSettle();
+      final logAcc = find.text('Log Accessory Set');
+      await tester.ensureVisible(logAcc);
+      await tester.tap(logAcc);
       await tester.pumpAndSettle();
 
       // Save to history

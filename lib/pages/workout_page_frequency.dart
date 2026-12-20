@@ -22,7 +22,7 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
     with WidgetsBindingObserver {
   int _pushUpsThisSet = 10;
   int _chinUpsThisSet = 3;
-  bool _usedNegatives = false;
+  int _negativesThisSet = 0;
   final Map<String, int> _accessoryThisSet = {};
   final Set<String> _touchedAccessories = {};
 
@@ -69,10 +69,11 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
           : 1;
 
   void _addSet() {
-    if (_pushUpsThisSet == 0 && _chinUpsThisSet == 0) {
+    if (_pushUpsThisSet == 0 &&
+        _chinUpsThisSet == 0 &&
+        _negativesThisSet == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Please log at least 1 push-up or chin-up.')),
+        const SnackBar(content: Text('Please log at least 1 rep.')),
       );
       return;
     }
@@ -80,7 +81,7 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
     trainingState.addFrequencySet(
       pushUps: _pushUpsThisSet,
       chinUps: _chinUpsThisSet,
-      usedNegatives: _usedNegatives,
+      negativeChinUps: _negativesThisSet,
     );
     for (final name in _touchedAccessories) {
       final value = _accessoryValue(name);
@@ -97,7 +98,7 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Logged set: $_pushUpsThisSet push-ups, $_chinUpsThisSet chin-ups${_usedNegatives ? ' (negatives)' : ''}',
+          'Logged set: $_pushUpsThisSet push-ups, $_chinUpsThisSet chin-ups, $_negativesThisSet negative chin-ups',
         ),
         duration: const Duration(seconds: 2),
       ),
@@ -117,7 +118,7 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
 
     final totalPushUps = trainingState.todayFrequencyPushUps;
     final totalChinUps = trainingState.todayFrequencyChinUps;
-    final anyNegatives = sets.any((s) => s.usedNegatives);
+    final totalNegatives = trainingState.todayFrequencyNegativeChinUps;
 
     final accessoryLogs = trainingState.todayFrequencyAccessories;
     final accessorySummaries = accessoryLogs
@@ -129,12 +130,13 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
         .asMap()
         .entries
         .map((e) =>
-            'Set ${e.key + 1}: ${e.value.pushUps} push-ups, ${e.value.chinUps} chin-ups${e.value.usedNegatives ? ' (negatives)' : ''}')
+            'Set ${e.key + 1}: ${e.value.pushUps} push-ups, ${e.value.chinUps} chin-ups, ${e.value.negativeChinUps} negative chin-ups')
         .join('\n');
 
     final details =
         'Total Push-ups: $totalPushUps / ${trainingState.dailyPushUpTarget}\n'
-        'Total Chin-ups: $totalChinUps / ${trainingState.dailyChinUpTarget}${anyNegatives ? ' (negatives used)' : ''}\n'
+        'Total Chin-ups: $totalChinUps / ${trainingState.dailyChinUpTarget}\n'
+        'Total Negative chin-ups: $totalNegatives / ${trainingState.dailyNegativeChinUpTarget}\n'
         'Sets completed: ${sets.length}\n'
         'Optional Accessories: $optional\n\n'
         'Breakdown:\n$setBreakdown';
@@ -145,7 +147,7 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
       method: DailyMethod.frequency,
       pushUps: totalPushUps,
       chinUps: totalChinUps,
-      usedNegatives: anyNegatives,
+      negativeChinUps: totalNegatives,
       optionalExerciseSummary: optional,
       title: 'Frequency Method Day Summary',
       customDetails: details,
@@ -153,6 +155,7 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
         'setsCount': sets.length,
         'pushUpTarget': trainingState.dailyPushUpTarget,
         'chinUpTarget': trainingState.dailyChinUpTarget,
+        'negativeChinUpTarget': trainingState.dailyNegativeChinUpTarget,
         'sets': sets.map((s) => s.toJsonMap()).toList(),
         'accessories': accessorySummaries,
       },
@@ -216,6 +219,9 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
         final totalChinUps = trainingState.todayFrequencyChinUps;
         final pushUpTarget = trainingState.dailyPushUpTarget;
         final chinUpTarget = trainingState.dailyChinUpTarget;
+        final totalNegatives = trainingState.todayFrequencyNegativeChinUps;
+        final showNegatives =
+            trainingState.trackNegativeChinUps || totalNegatives > 0;
         final sets = trainingState.todayFrequencySets;
         final accessories =
             trainingState.getCalisthenicsAccessories(DailyMethod.frequency);
@@ -263,11 +269,20 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
                     ),
                     const SizedBox(height: 12),
                     _ProgressBar(
-                      label: 'Chin-ups / Negatives',
+                      label: 'Chin-ups',
                       current: totalChinUps,
                       target: chinUpTarget,
                       color: Theme.of(context).colorScheme.secondary,
                     ),
+                    if (showNegatives) ...[
+                      const SizedBox(height: 12),
+                      _ProgressBar(
+                        label: 'Negative chin-ups',
+                        current: totalNegatives,
+                        target: trainingState.dailyNegativeChinUpTarget,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    ],
                     const SizedBox(height: 4),
                     const Divider(height: 20),
                     Row(
@@ -353,15 +368,16 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
                       onChanged: (val) =>
                           setState(() => _chinUpsThisSet = val.clamp(0, 50)),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title:
-                          const Text('Used negatives instead of full chin-ups'),
-                      subtitle: const Text(
-                          'Jump or step to top, lower under control (5-6s)'),
-                      value: _usedNegatives,
-                      onChanged: (val) => setState(() => _usedNegatives = val),
-                    ),
+                    if (showNegatives) ...[
+                      const SizedBox(height: 8),
+                      _RepStepper(
+                        label: 'Negative chin-ups',
+                        value: _negativesThisSet,
+                        step: 1,
+                        onChanged: (val) => setState(
+                            () => _negativesThisSet = val.clamp(0, 50)),
+                      ),
+                    ],
                     if (accessories.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       const Text(
@@ -431,7 +447,7 @@ class _WorkoutPageFrequencyState extends State<WorkoutPageFrequency>
                       child: Text('#${index + 1}'),
                     ),
                     title: Text(
-                      '${set.pushUps} push-ups, ${set.chinUps} chin-ups${set.usedNegatives ? ' (negatives)' : ''}',
+                      '${set.pushUps} push-ups, ${set.chinUps} chin-ups${set.negativeChinUps > 0 ? ', ${set.negativeChinUps} negative chin-ups' : ''}',
                     ),
                     subtitle: Text('Logged at $time'),
                     trailing: IconButton(
